@@ -1,0 +1,332 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>UNDERNET 2003 α0.4｜P2Pの歩き方（仮）</title><style>
+:root{font-family:"Yu Gothic",Meiryo,system-ui,sans-serif;color:#26384d;background:#11223d;font-size:14px}
+*{box-sizing:border-box}body{margin:0;padding:16px;background:radial-gradient(circle at top left,#2e5275,#11223d 48%,#0a1426);min-height:100vh}button{font:inherit;cursor:pointer;min-height:34px}button:disabled{opacity:.42;cursor:not-allowed}h1,h2,h3,p{margin:0}h1{font-size:17px;letter-spacing:1px}small{font-size:11px}.shell{max-width:1330px;margin:auto;background:#eaf0f8;border-radius:9px;overflow:hidden;box-shadow:0 25px 80px #0007;border:1px solid #7797b9}
+.title{background:linear-gradient(100deg,#10366d,#246fa0);padding:13px 16px;color:white;display:flex;justify-content:space-between;gap:10px;align-items:center}.title p{font-size:11px;color:#cae0f4;margin-top:4px}.badge{font-size:11px;white-space:nowrap;background:#0b3d65;padding:5px 8px;border:1px solid #4b94b6;border-radius:4px}.toolbar{background:#d3e0ee;padding:10px 14px;display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:10px;border-bottom:1px solid #adbed0}.toolbar .name{font-weight:700}.muted{font-size:11px;color:#64768b}.actions{display:flex;flex-wrap:wrap;gap:7px}.btn{border:1px solid #96a9bf;border-radius:5px;background:linear-gradient(#fff,#e2eaf5);color:#294569;padding:8px 11px;font-weight:700;font-size:12px}.btn.blue{background:linear-gradient(#467ec9,#22529c);color:white;border-color:#21508a}.btn.orange{background:linear-gradient(#fff0d0,#f9d68a);color:#72500b}.btn.green{background:linear-gradient(#f7fffa,#daf3e1);color:#226940}.btn.red{background:linear-gradient(#fff9f9,#f8dfdf);color:#8c3434}.btn.small{min-height:29px;padding:5px 8px}.layout{display:grid;grid-template-columns:232px minmax(0,1fr) 290px;gap:11px;padding:11px}.panel{background:#fff;border:1px solid #b9c8d9;border-radius:7px;margin-bottom:11px;overflow:hidden;box-shadow:0 3px 6px #24324409}.head{display:flex;justify-content:space-between;align-items:center;padding:9px 11px;background:linear-gradient(#f8fbff,#e6eef7);border-bottom:1px solid #cad6e2}.head h2{font-size:13px;color:#2d527b}.head small{color:#6d8099}.body{padding:11px}.stat{display:flex;justify-content:space-between;border-bottom:1px dashed #e5ebf2;padding:7px 0;gap:7px;font-size:12px}.stat strong{font-size:14px;color:#20436b}.stat:last-child{border:0}.bar{height:9px;background:#e6edf5;border-radius:10px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#3686d8,#46babb);transition:width .2s}.bar.heat i{background:linear-gradient(90deg,#4b8d9a,#eb8b45)}.explain{font-size:11px;color:#576d86;line-height:1.75}.hint{background:#fff6e4;color:#80601f;border:1px solid #eeddb4;border-radius:5px;padding:8px;font-size:11px;line-height:1.6;margin-top:8px}.mini{font-size:11px;color:#677b90}.upgrade{border-bottom:1px dashed #e5e9f0;padding:8px 0}.upgrade:last-child{border:0}.up-row{display:flex;justify-content:space-between;gap:7px;align-items:center;margin-top:5px}.upgrade b{font-size:12px}.upgrade span{font-size:11px;color:#61788b}.hero{padding:13px 15px;background:linear-gradient(120deg,#123761,#315c8c);border-radius:7px;margin-bottom:11px;color:white}.hero b{font-size:14px}.hero p{font-size:11px;color:#c8ddf2;line-height:1.6;margin-top:6px}.space{display:flex;gap:7px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}.files{display:flex;flex-direction:column;gap:7px}.file{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;padding:9px;border:1px solid #dbe6ef;background:#f8fbff;border-radius:5px;align-items:center}.fi{font-size:24px}.fn{font-weight:700;font-size:12px;overflow-wrap:anywhere}.meta{color:#71829a;font-size:11px;margin-top:4px;line-height:1.6}.clue{font-size:11px;color:#946523;margin-top:3px}.tag{font-size:10px;font-weight:700;padding:2px 6px;border-radius:3px;background:#e4edf7;color:#4c6882}.tag.bad{color:#a24548;background:#ffecee}.tag.good{color:#286f43;background:#e5f7eb}.section{border-bottom:1px solid #e8edf3;padding:8px 0}.section:last-child{border:0}.section b{font-size:12px}.section .ops{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.empty{text-align:center;color:#708196;padding:12px;font-size:12px;line-height:1.8}.meter{padding:10px;background:#edf6fc;border:1px solid #c1dbea;border-radius:5px;margin:6px 0}.meter strong{font-size:12px}.job{border:1px solid #dfe8f0;border-radius:5px;padding:8px;margin-bottom:7px}.job strong{font-size:12px}.job p{font-size:11px;color:#718198;margin:4px 0 7px;line-height:1.6}.log{height:205px;overflow:auto;background:#0e1e2f;color:#bbd6bc;padding:10px;font:11px/1.65 Consolas,monospace}.log .warn{color:#ffb8a7}.log .ok{color:#9ef1bb}.log .mutedlog{color:#9bafd0}.album{display:grid;grid-template-columns:1fr 1fr;gap:7px}.album .slot{background:#f0f3f9;border:1px solid #d9e2ef;border-radius:5px;padding:9px 7px;min-height:79px}.album .found{background:#f1faf2;border-color:#c4e4ca}.album .slot b{display:block;font-size:11px;margin-bottom:4px;overflow-wrap:anywhere}.album .slot span{display:block;font-size:10px;color:#74849a;line-height:1.5}.album .found span{color:#467158}.win{border:1px solid #a4d5b5;background:#e8f8ec;color:#28693f;padding:9px;border-radius:6px;font-size:12px;line-height:1.6;margin-top:9px}.footer{padding:10px 14px;background:#dae5f0;border-top:1px solid #b7c8db;color:#64758a;font-size:10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}.strip{background:#eaf8e9;color:#366f40;border-radius:4px;padding:8px;font-size:11px;line-height:1.6;border:1px solid #c0e3c8}.twoline{line-height:1.65}.side,.center,.right{min-width:0}
+@media(max-width:1050px){.layout{grid-template-columns:220px minmax(0,1fr)}.right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:11px}.right .panel:last-child{grid-column:1/-1}}
+@media(max-width:650px){body{padding:0;background:#eaf0f8}.shell{border:0;border-radius:0}.layout{display:flex;flex-direction:column;padding:8px;gap:0}.side{display:grid;grid-template-columns:1fr 1fr;gap:8px}.side .panel{margin:0 0 9px}.right{display:flex;flex-direction:column;gap:0}.title{padding:10px 12px}.title h1{font-size:15px}.toolbar{padding:8px 10px}.file{grid-template-columns:25px minmax(0,1fr)}.file>.btn{grid-column:2;justify-self:start}.fi{font-size:21px}.album{grid-template-columns:1fr 1fr}.badge{font-size:10px}}
+
+.decision{border:1px solid #e8c593;background:#fffaef;padding:12px;border-radius:6px;line-height:1.7}
+.decision>b{font-size:14px;color:#795010}.decision p{font-size:12px;margin:7px 0}.decision .ops{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.ops{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.pill{display:inline-block;border-radius:4px;background:#e0f1f7;color:#26547b;padding:3px 6px;font-size:11px}
+.section .mini{margin-top:4px;line-height:1.7}.panel .body>.strip{margin-bottom:10px}
+@media(max-width:650px){.side{display:flex;flex-direction:column}.title p{max-width:90%}.actions{gap:5px}.file{grid-template-columns:24px minmax(0,1fr)}.head h2{font-size:13px}}
+
+/* α0.4: accessible touch targets and compact mobile navigation */
+html{-webkit-text-size-adjust:100%}button{touch-action:manipulation}input{font:inherit}button:focus-visible,input:focus-visible{outline:3px solid #f0a427;outline-offset:2px}.btn{min-height:40px}.btn.small{min-height:38px}.mobile-nav{display:none}.hero .trend-note{color:#ffdc92;font-weight:700}.panel,.hero{scroll-margin-top:85px}.range-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:11px}.range-row input[type=range]{flex:1;min-width:120px;accent-color:#2860a7;height:32px}.range-row output{font-weight:800;color:#184a86;min-width:58px}.skill{padding:9px 0;border-bottom:1px solid #e7edf3}.skill:last-child{border:0}.skill .mini{margin-top:4px}.branch{display:inline-flex;border-radius:5px;padding:2px 7px;font-size:10px;color:#175077;background:#e3f1fc}.career{background:#eaf8ec;border:1px solid #b6d9c0;padding:9px;border-radius:6px;margin-bottom:9px}.contract{border-radius:6px;border:1px solid #d2dfec;padding:10px;margin-bottom:8px;background:#fcfdff}.contract.active{border-color:#8ab6d9;background:#edf7ff}.contract .sub{color:#596e83;font-size:11px;line-height:1.7;margin:5px 0}.contract .ops{justify-content:flex-end}.tab-tip{font-size:11px;color:#77899b;line-height:1.6;padding:4px 0 8px}.codeinput{width:125px;max-width:100%;padding:9px;border-radius:5px;border:1px solid #adbcd0}.ending-btn{margin:6px 5px 3px 0}.info{font-size:12px;color:#516b82;line-height:1.7}.kbd{background:#f1f4fc;border-radius:4px;padding:2px 4px;font-family:monospace}.shade{font-size:11px;color:#8d4a44}.hidden{display:none!important}
+@media(max-width:650px){
+ body{padding:0 0 calc(86px + env(safe-area-inset-bottom));background:#eaf0f8;font-size:14px}
+ .shell{border:0;border-radius:0;box-shadow:none}.layout{display:flex;flex-direction:column;gap:0;padding:9px}
+ .side,.center,.right{display:contents}
+ .layout .panel,.layout .hero{display:none;margin-bottom:10px;min-width:0}
+ body[data-tab=explore] [data-view=explore],body[data-tab=jobs] [data-view=jobs],body[data-tab=inventory] [data-view=inventory],body[data-tab=growth] [data-view=growth],body[data-tab=record] [data-view=record]{display:block}
+ .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:30;justify-content:space-around;align-items:stretch;gap:1px;background:#f9fbff;border-top:1px solid #b7cbdc;box-shadow:0 -3px 18px #10233b30;padding:5px max(5px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left))}
+ .mobile-nav button{flex:1;min-width:0;min-height:51px;border:0;background:transparent;border-radius:8px;color:#506783;font-weight:700;font-size:11px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;padding:4px 0}
+ .mobile-nav button span{font-size:19px;line-height:23px}.mobile-nav button.active{background:#dbeaff;color:#134f96}
+ .title{padding:10px 12px}.title p{font-size:10px}.title h1{font-size:14px}.title .badge{display:none}
+ .toolbar{gap:7px;padding:9px 10px;align-items:flex-start}.toolbar .name{font-size:12px}.toolbar .actions{justify-content:flex-end;gap:4px}.toolbar .btn{padding:7px 8px;font-size:11px;min-height:36px}
+ .file{grid-template-columns:27px minmax(0,1fr);padding:10px}.file>.btn{grid-column:2;justify-self:stretch}
+ .panel .body{padding:11px}.ops .btn{flex-grow:1}.range-row{align-items:center}
+ .title,.toolbar{position:relative}.footer{padding-bottom:12px}.album{grid-template-columns:1fr 1fr}
+}
+@media(max-width:350px){.title h1{font-size:13px}.toolbar .btn{font-size:10px;padding:6px}.mobile-nav button{font-size:10px}}
+</style></head><body data-tab="explore"><div class="shell">
+<header class="title"><div><h1>◈ UNDERNET 2003 <small>α 0.4</small></h1><p>架空のネットの魔境を冒険する、収集・放流・育成シミュレーション</p></div><span class="badge">OFFLINE / SIMULATION</span></header>
+<div class="toolbar"><div><div class="name" id="day-title">2003年 / DAY 01</div><div class="muted" id="ap-summary">残り 6/6 AP</div></div><div class="actions"><button class="btn orange" data-action="next">☾ 翌日へ</button><button class="btn" data-action="save">💾 保存</button><button class="btn" data-action="export">⇩ バックアップ</button><button class="btn" data-action="import">⇧ 復元</button><button class="btn" data-action="reset">↺ 初期化</button></div></div><input id="import-file" type="file" accept=".json,application/json" hidden>
+<nav class="mobile-nav" aria-label="ゲーム内メニュー"><button type="button" data-tab="explore" class="active" aria-current="page"><span>🔎</span>探索</button><button type="button" data-tab="jobs"><span>📜</span>依頼</button><button type="button" data-tab="inventory"><span>📦</span>保管</button><button type="button" data-tab="growth"><span>🛠</span>育成</button><button type="button" data-tab="record"><span>📖</span>記録</button></nav>
+<div class="layout">
+<aside class="side"><section class="panel" data-view="growth"><div class="head"><h2>プレイヤー情報</h2><small>STATUS</small></div><div class="body" id="stats"></div></section><section class="panel" data-view="growth"><div class="head"><h2>PC・回線・HDDの強化</h2><small>HARDWARE</small></div><div class="body" id="upgrades"></div></section><section class="panel" data-view="growth"><div class="head"><h2>技能ツリー</h2><small>SKILLS</small></div><div class="body" id="skills"></div></section></aside>
+<main class="center"><div class="hero" data-view="explore"><b>お宝は、いつも安全な顔をしていない。</b><p>α0.4：AP自由投入／収集品を使う依頼／評判とカルマ／技能ツリー／選択式エンディング。現実のネットとは接続しない架空ゲーム。</p><p id="trend-note" class="trend-note"></p></div>
+<section class="panel" data-view="explore"><div class="head"><h2>転送キュー</h2><small>DOWNLOAD</small></div><div class="body" id="transfer"></div></section>
+<section class="panel" data-view="explore"><div class="head"><h2>受信後の選択</h2><small>REVIEW / QUARANTINE</small></div><div class="body" id="pending"></div></section>
+<section class="panel" data-view="explore"><div class="head"><h2>ネットワーク検索</h2><small>FILE SEARCH</small></div><div class="body"><div class="space"><span class="explain" id="search-cost">閲覧無料 / 再検索 1 AP</span><button class="btn blue small" id="search-button" data-action="search">🔍 再検索</button></div><div class="files" id="results"></div></div></section>
+<section class="panel" data-view="inventory"><div class="head"><h2>ローカル保存・放流・ウイルス</h2><small>INVENTORY</small></div><div class="body" id="inventory"></div></section>
+<section class="panel" data-view="inventory"><div class="head"><h2>分割データの復元</h2><small>ASSEMBLE</small></div><div class="body" id="splits"></div></section>
+<section class="panel" data-view="record"><div class="head"><h2>収集記録・エンディング</h2><small>GOALS</small></div><div class="body" id="goals"></div></section></main>
+<aside class="right"><section class="panel" data-view="jobs"><div class="head"><h2>匿名の仕事掲示板</h2><small>JOBS</small></div><div class="body" id="jobs"></div></section>
+<section class="panel" data-view="record"><div class="head"><h2>珍品アルバム</h2><small>13 SECRET ITEMS</small></div><div class="body"><p class="explain" style="margin-bottom:9px">妙なお宝は自動でアルバムへ。保存枠を消費せず、消しても記録が残る。</p><div id="album"></div></div></section><section class="panel" data-view="record"><div class="head"><h2>通信ログ</h2><small>EVENT LOG</small></div><div class="log" id="log"></div></section></aside>
+</div><footer class="footer"><span>完全オフラインの架空ゲーム。現実のP2P接続・ファイル交換・ウイルス生成や実行は行いません。</span><span>自動保存（利用可能な環境のみ）。iPhoneのファイルプレビューでは動作しない場合があります。GitHub Pages等で開いてください。</span></footer>
+</div><script>(()=>{'use strict';
+const KEY='undernet_2003_alpha_v4',PREV='undernet_2003_alpha_v3',AP_BASE=6;
+const $=id=>document.getElementById(id);
+const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const yen=v=>Math.round(v).toLocaleString('ja-JP')+'円';
+const SIZE={tiny:{label:'極小',range:[1,7]},small:{label:'小',range:[15,72]},medium:{label:'中',range:[85,320]},large:{label:'大',range:[390,1120]}};
+const QUALITY={complete:['完全品','💎'],low:['劣化品','📼'],cut:['欠落あり','✂️'],fake:['偽装','🎭'],corrupt:['破損','💥'],virus:['ウイルス','🦠']};
+const GENRES=[
+ {id:'single',size:'tiny',label:'楽曲・単曲',names:['深夜ラジオのエンディング曲','地下アイドルの幻のデモ音源','未公開ライブ音源','廃盤シングル'],ext:['mp3'],risk:0.02,pay:90},
+ {id:'serial',size:'tiny',label:'連載漫画・最新話',names:['海賊冒険譚 第108話','学園超能力バトル 最新話','月刊ロボット漫画 最新話'],ext:['zip','jpg'],risk:0.29,pay:130},
+ {id:'illustration',size:'tiny',label:'イラスト',names:['人気作品の非公式イラスト集','謎の絵師のCG1枚','古い画像掲示板のログ'],ext:['jpg','png','zip'],risk:0.28,pay:120},
+ {id:'tips',size:'tiny',label:'攻略情報・裏技',names:['裏技大全・改訂版','誰も知らない攻略メモ','未検証の解析ノート'],ext:['txt','zip'],risk:0.19,pay:85},
+ {id:'unknownExe',size:'tiny',label:'正体不明の小型ツール',names:['謎の高速化パッチ','再生補助ツール','便利そうな小物ソフト'],ext:['exe','zip'],risk:0.56,pay:140},
+ {id:'album',size:'small',label:'楽曲アルバム',names:['廃盤アルバム全曲','インディーズ全曲集','路上ライブ音源集'],ext:['zip','rar'],risk:0.07,pay:330},
+ {id:'comic',size:'small',label:'漫画単行本',names:['週刊漫画の単行本 第1巻','幻の読み切り単行本','ロボット漫画 復刻巻'],ext:['zip','rar','pdf'],risk:0.23,pay:360},
+ {id:'doujin',size:'small',label:'同人作品集',names:['同人CG集・初版','小規模即売会の記念作品','有志制作画集'],ext:['zip','rar'],risk:0.23,pay:420},
+ {id:'manual',size:'small',label:'設定資料・攻略本',names:['絶版攻略本・データ版','未公開設定集','開発ノートとラフ集'],ext:['zip','pdf'],risk:0.13,pay:400},
+ {id:'tool',size:'small',label:'便利ソフト・改造ツール',names:['PCカスタムツール','非公式拡張パック','怪しい修復ソフト'],ext:['exe','zip'],risk:0.44,pay:350},
+ {id:'adultMovie',size:'medium',label:'大人向け映像',names:['深夜配信の映像集','レトロ映像・高画質版','人気シリーズ総集編'],ext:['avi','mpg'],risk:0.48,pay:820},
+ {id:'game',size:'medium',label:'ゲームデータ',names:['幻のPCゲーム完全版','名作ゲーム移植版','懐かしいゲーム体験版'],ext:['zip','iso','rar'],risk:0.47,pay:850},
+ {id:'tv',size:'medium',label:'テレビ録画',names:['地方局の深夜番組','テレビの放送事故集','幻の特番録画'],ext:['avi','mpg'],risk:0.24,pay:570},
+ {id:'anime',size:'medium',label:'アニメ・映像',names:['自主制作アニメ第0話','廃盤OVAの記録','深夜アニメ未放送回'],ext:['avi','mp4'],risk:0.30,pay:680},
+ {id:'homeVideo',size:'large',label:'個人撮影・自主映像',names:['謎の自主映画・完全版','自主制作ドキュメンタリー','個人撮影の長編記録'],ext:['avi','mpg'],risk:0.61,pay:1440},
+ {id:'bigGame',size:'large',label:'大作ゲーム・分割データ',names:['星屑戦線','蒼の迷宮'],ext:['rar','zip'],risk:0.47,pay:1850},
+ {id:'bundle',size:'large',label:'シリーズ詰め合わせ',names:['幻の旧作シリーズ全巻','全話パッケージ・決定版','究極の詰め合わせ'],ext:['rar','zip'],risk:0.50,pay:1630},
+ {id:'mystery',size:'large',label:'正体不明の巨大データ',names:['暗号化された巨大ファイル','存在しないはずのバックアップ','匿名の大容量アーカイブ'],ext:['bin','rar'],risk:0.70,pay:2200}
+];
+const LINES=[{name:'56K相当の回線',mult:1,cost:0},{name:'ADSL',mult:1.8,cost:1900},{name:'光回線',mult:3.2,cost:5400}];
+const PCS=[{name:'中古の自作PC',mult:1,cost:0},{name:'メモリ増設PC',mult:1.25,cost:1500},{name:'高性能自作PC',mult:1.65,cost:4100}];
+const STORAGE=[{name:'古いHDD',slots:10,cost:0},{name:'増設HDD',slots:16,cost:900},{name:'大容量HDD',slots:25,cost:2700},{name:'複数HDD構成',slots:40,cost:6500}];
+const SECURITY=[{name:'対策なし',cost:0},{name:'簡易隔離環境',cost:850},{name:'解析用仮想環境',cost:2600}];
+const VIRUSES=[
+ {id:'eater',name:'メモリイーター',trigger:'day',condition:'3AP以上行動した日を終える',curse:'保存枠 −3',blessing:'保存枠 ＋5（高成長個体は＋7）',desc:'容量を食いつぶす厄介者。耐え抜けばデータ整理の達人に。'},
+ {id:'mirage',name:'ミラージュ',trigger:'complete',condition:'完全品を入手する',curse:'鑑定情報が不正確に',blessing:'鑑定の精度が上がる',desc:'偽の情報を囁く。騙されず本物を集め続けられるか。'},
+ {id:'dial',name:'ダイヤルジャック',trigger:'download',condition:'ダウンロードを完了させる',curse:'転送APが約25%増加',blessing:'転送APが約25%減少',desc:'回線を占拠する小悪魔。飼い慣らせば転送を助ける。'},
+ {id:'leech',name:'報酬喰らい',trigger:'job',condition:'仕事を成功させる',curse:'仕事報酬が25%減少',blessing:'仕事報酬が35%増加',desc:'依頼報酬を横取りする。克服すれば強力な商売相棒に。'},
+ {id:'noise',name:'ノイズシード',trigger:'release',condition:'ファイルを放流する',curse:'検索に追加1 AP',blessing:'検索結果が1件増加',desc:'検索を妨害する騒音源。育つとレアな探索先が見つかる。'}
+];
+const GRADES=[{name:'C',need:8,weight:55},{name:'B',need:6,weight:27},{name:'A',need:5,weight:14},{name:'S',need:4,weight:4}];
+const TRENDS=[
+ {id:'usual',name:'いつものネット',desc:'平穏な流通。危険もお宝もいつも通り。',rare:0,fake:0,virus:0},
+ {id:'rare',name:'幻のデータの噂',desc:'出所不明の希少品が各所に流れている。',rare:.04,fake:.02,virus:0},
+ {id:'fake',name:'偽装ファイル横行',desc:'うまい話には裏がある。今日は偽装率が高め。',rare:0,fake:9,virus:1},
+ {id:'lab',name:'解析屋の騒動',desc:'小型ツールの出所に注意。珍しい危険データの目撃情報も。',rare:.015,fake:1,virus:7},
+ {id:'clean',name:'静かな通信網',desc:'比較的安全。ただし大当たりも少なめ。',rare:-.012,fake:-3,virus:-2}
+ ];
+const SKILLS=[
+ {id:'trace',branch:'鑑定',name:'目利きの勘',req:null,desc:'検索結果に怪しい兆候を表示する。'},
+ {id:'signature',branch:'鑑定',name:'形式鑑定',req:'trace',desc:'品質の推定表示と、その精度を強化。'},
+ {id:'index',branch:'探索',name:'検索索引',req:null,desc:'検索結果が毎回1件増える。'},
+ {id:'rumor',branch:'探索',name:'裏の噂',req:'index',desc:'検索結果に希少度を表示する。'},
+ {id:'packets',branch:'転送',name:'通信の整理術',req:null,desc:'ダウンロード必要APを約15%軽減する。'},
+ {id:'seed',branch:'放流',name:'優良シーダー',req:null,desc:'完全品放流の鑑定経験を上乗せする。'},
+ {id:'contacts',branch:'放流',name:'人脈の輪',req:'seed',desc:'依頼の納品報酬を15%増やす。'}
+ ];
+const RELICS=[
+ {id:'pirate',name:'某海賊漫画の最終回原稿',desc:'長い冒険の最後に主人公が一言。「こりゃ笑っちまうな！」……本物か？',src:'tiny'},
+ {id:'cursor',name:'踊るカーソル',desc:'動かしていないのに勝手に踊る、1KBの小さなプログラム。',src:'tiny'},
+ {id:'code',name:'画像に埋め込まれた暗号',desc:'普通のイラストに見えたのに、拡大すると謎の文字列が……。',src:'tiny'},
+ {id:'dot',name:'幻の32×32ドット絵',desc:'これだけで感動できた時代があった。',src:'small'},
+ {id:'book',name:'発売されなかった攻略本',desc:'未発売ソフトの攻略本。なぜかラスボスまで載っている。',src:'small'},
+ {id:'station',name:'無人駅の録音テープ',desc:'誰もいないホームから拍手だけが聞こえる。',src:'medium'},
+ {id:'cg',name:'失われたCG画集',desc:'古い雑誌の付録だけに存在したという、幻の画集。',src:'medium'},
+ {id:'browser',name:'謎の初期ブラウザ',desc:'起動すると存在しないホームページだけが表示される。',src:'medium'},
+ {id:'film',name:'無名監督の未公開長編',desc:'完成版の存在さえ疑われていた。',src:'large'},
+ {id:'gameRelic',name:'伝説の未発売ゲーム',desc:'企画が消えたはずなのに、なぜか完成している。',src:'large'},
+ {id:'repair',name:'復旧された謎のメモ',desc:'作業依頼中に見つかった「読まない方がいい」の一文。',src:'job'},
+ {id:'letter',name:'匿名放流者の礼状',desc:'顔も名前も知らない誰かから届いた感謝状。',src:'good'},
+ {id:'mask',name:'ミミックの仮面',desc:'化かす者と化かされる者。その正体は……。',src:'bad'}
+];
+const NEW=()=>({day:1,ap:AP_BASE,money:2800,xp:0,reputation:0,karma:0,line:0,pc:0,security:0,storage:0,archive:[],relics:[],inventory:[],candidates:[],queue:null,pending:null,logs:[],jobsDone:0,downloads:0,seenEndings:[],skills:[],contracts:[],offers:[],salesToday:0,trend:'usual',secretUnlocked:false,virusAchievements:0});
+let s=NEW(),imported=false,storageOk=true;
+try{
+ const saved=JSON.parse(localStorage.getItem(KEY)||'null');
+ if(saved&&Number.isInteger(saved.day)&&Array.isArray(saved.inventory))s={...NEW(),...saved};
+ else{
+  const prev=JSON.parse(localStorage.getItem(PREV)||'null');
+  if(prev&&Number.isInteger(prev.day)&&Array.isArray(prev.inventory)){
+   const {chaos,...rest}=prev;s={...NEW(),...rest,karma:0,skills:[],contracts:[],offers:[],salesToday:0,trend:'usual'};imported=true;
+  }
+ }
+}catch(e){storageOk=false}
+if(!Array.isArray(s.skills))s.skills=[];
+if(!Array.isArray(s.contracts))s.contracts=[];
+if(!Array.isArray(s.offers))s.offers=[];
+
+function log(message,tone=''){s.logs.unshift({day:s.day,text:message,type:tone});s.logs=s.logs.slice(0,85)}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(s));storageOk=true}catch(e){storageOk=false}}
+function level(){return 1+Math.floor(Math.sqrt(s.xp/4))}
+function hasSkill(id){return s.skills.includes(id)}
+function points(){return Math.max(0,level()-s.skills.length)}
+function trend(){return TRENDS.find(t=>t.id===s.trend)||TRENDS[0]}
+function gFor(f){return GENRES.find(g=>g.id===f.genreId)||{label:'未分類',pay:200,risk:.2}}
+function virusDef(f){return VIRUSES.find(v=>v.id===f.virusId)||VIRUSES[0]}
+function activeVirus(){return s.inventory.find(f=>f.type==='virus'&&(f.virusState==='active'||f.virusState==='mature'))||null}
+function matureEffect(id){const a=activeVirus();return a&&a.virusState==='mature'&&a.virusId===id?a:null}
+function curseEffect(id){const a=activeVirus();return a&&a.virusState==='active'&&a.virusId===id?a:null}
+function grade(f){return GRADES.find(g=>g.name===f.grade)||GRADES[0]}
+function storageLimit(){const a=matureEffect('eater'),b=curseEffect('eater');return STORAGE[s.storage].slots+(a?(a.grade==='S'?7:5):0)-(b?3:0)}
+function usage(){return s.inventory.length}
+function searchCost(){return curseEffect('noise')?2:1}
+function throughput(){return LINES[s.line].mult*PCS[s.pc].mult}
+function cost(f){let base=Math.max(1,Math.ceil((f.size||1)/(37*throughput())));if(curseEffect('dial'))base=Math.ceil(base*1.25);if(matureEffect('dial'))base=Math.max(1,Math.ceil(base*.75));if(hasSkill('packets'))base=Math.max(1,Math.ceil(base*.85));return base}
+function spend(ap){if(s.ap<ap){log(`行動力が足りない（必要 ${ap} AP）。`, 'warn');render();return false}s.ap-=ap;return true}
+function growth(kind){const v=activeVirus();if(!v||v.virusState!=='active'||virusDef(v).trigger!==kind)return;v.virusProgress=(v.virusProgress||0)+1;
+ if(v.virusProgress>=grade(v).need){v.virusState='mature';v.virusMatured=true;s.virusAchievements=(s.virusAchievements||0)+1;log(`🌟 ウイルス「${virusDef(v).name}」が制御に成功！ 呪いが強力な特典に変化した。`,'ok')}
+ else log(`🧪 ${virusDef(v).name} 成長 ${v.virusProgress}/${grade(v).need}`,'mutedlog')}
+function selectGrade(){let r=rand(1,100);for(const g of GRADES){r-=g.weight;if(r<=0)return g.name}return 'C'}
+function makeVirus(f){f.type='virus';f.virusId=pick(VIRUSES).id;f.grade=selectGrade();f.virusState='isolated';f.virusProgress=0;return f}
+function pickQuality(g){const r=g.risk,t=trend();let weights=[61-r*34,14,9+r*5,8+r*20+t.fake,5+r*7,3+r*9+t.virus];weights=weights.map(x=>Math.max(1,x));const total=weights.reduce((a,b)=>a+b,0);let x=Math.random()*total;for(let i=0;i<weights.length;i++){x-=weights[i];if(x<=0)return Object.keys(QUALITY)[i]}return 'low'}
+function chooseSize(){let r=Math.random();return r<.36?'tiny':r<.64?'small':r<.87?'medium':'large'}
+function makeFile(){
+ const sizeClass=chooseSize(),g=pick(GENRES.filter(x=>x.size===sizeClass));
+ const [min,max]=SIZE[sizeClass].range;
+ const f={id:rand(1,1e9),genreId:g.id,name:pick(g.names),sizeClass,size:rand(min,max),type:pickQuality(g),peers:rand(1,39),extension:pick(g.ext),realExt:null,rarity:Math.random()<Math.max(.01,.08+trend().rare)?'レア':'通常',special:[],relicId:null,signal:Math.random()};
+ if(g.id==='bigGame'){
+   // 入手済みのセットを優先して、集める面白さが体験できるようにする。
+   const stored=s.inventory.filter(x=>x.split&&x.type==='complete');
+   const activeSeries=stored.length&&Math.random()<.75?pick(stored).split.series:null;
+   f.name=activeSeries||pick(g.names);
+   const present=stored.filter(x=>x.split&&x.split.series===f.name).map(x=>x.split.part);
+   const missing=[1,2,3,4].filter(n=>!present.includes(n));
+   f.split={series:f.name,part:pick(missing.length?missing:[1,2,3,4]),count:4};
+   f.special.push('分割アーカイブ');
+ }
+ if(f.type==='virus')makeVirus(f);
+ const extCandidates=['mp3','jpg','zip','avi','rar','exe','scr','bin'];
+ f.realExt=f.type==='fake'?pick(extCandidates):f.type==='virus'?'exe':f.extension;
+ if(f.type==='fake'&&Math.random()<.42)f.special.push('拡張子偽装');
+ if(f.type==='low')f.special.push('再圧縮');
+ if(f.type==='cut')f.special.push('欠損・未完成');
+ if(f.type==='virus')f.special.push('不明な実行コード');
+ const rareOdds=Math.max(.006,.024+trend().rare*.5+(sizeClass==='tiny'?.018:0));
+ if(f.type==='complete'&&Math.random()<rareOdds){
+   const choices=RELICS.filter(x=>x.src===sizeClass),unfound=choices.filter(x=>!s.relics.includes(x.id));
+   const relic=pick(unfound.length?unfound:choices);f.relicId=relic.id;f.name=relic.name;f.rarity='珍品';f.special.push('来歴不明');
+ }
+ let suffix=f.split?` [${String(f.split.part).padStart(2,'0')}-of-04]`:(f.type==='cut'?'_sample':f.type==='low'?'_low':'');
+ let shown=f.extension;
+ if(f.type==='virus'&&Math.random()<.55)shown=pick(['zip','mp3','jpg']);
+ f.extension=shown;f.filename=f.name+suffix+'.'+shown;
+ if(f.type==='fake'&&Math.random()<.24)f.filename='[完全版]'+f.filename;
+ return f;
+}
+function search(initial=false){let sc=searchCost();if(!initial&&!spend(sc))return;let n=(s.reputation>=40?6:5)+(matureEffect('noise')?1:0)+(hasSkill('index')?1:0);
+ s.candidates=Array.from({length:n},makeFile);log(`検索結果を更新（${n}件 / ${initial?'初回無料':sc+' AP'}）。`,'mutedlog');render()}
+function awardRelic(id){if(!id||s.relics.includes(id))return false;let r=RELICS.find(x=>x.id===id);if(!r)return false;s.relics.push(id);s.xp+=5;log(`★ 珍品アルバム登録：「${r.name}」`, 'ok');if(s.relics.length%4===0){let money=s.relics.length*400;s.money+=money;log(`アルバム ${s.relics.length}/${RELICS.length} 記念報酬 ${yen(money)}`, 'ok')}return true}
+function startDownload(i){if(s.pending){log('受信済みファイルを先に処理してね。','warn');render();return}if(s.queue){log('転送は同時に1件まで。','warn');render();return}const f=s.candidates[i];if(!f)return;const total=cost(f);s.queue={file:f,total,remaining:total,started:s.day};s.candidates.splice(i,1);log(`転送登録：「${f.filename}」 / 必要${total} AP。投入量を指定してください。`,'mutedlog');render()}
+function advance(amount){if(!s.queue)return;const q=s.queue,max=Math.min(q.remaining,s.ap),n=Number(amount);if(!Number.isInteger(n)||n<1||n>max){log(`投入できるのは1～${max} APです。`,'warn');render();return}q.remaining-=n;s.ap-=n;
+ if(q.remaining===0){s.queue=null;finish(q.file,q.total)}else{log(`転送に ${n} AP投入 / 残り ${q.remaining} AP。`,'mutedlog');render()}}
+
+function finish(f,total){s.downloads++;s.xp+=f.type==='complete'?f.sizeClass==='large'?5:3:1;s.pending=f;
+ if(f.type==='virus')log(`☣ ウイルス発見！ ${virusDef(f).name}（成長 ${f.grade}）。破棄 / 隔離 / 活性化を選択。`,'warn');
+ else log(`📦 受信完了：「${f.filename}」→ ${QUALITY[f.type][0]}。保存するか選択。`,f.type==='complete'?'ok':'warn');
+ log(`転送完了：${f.size} MB / ${total} AP`,'mutedlog');growth('download');render()}
+function takePending(mode){const f=s.pending;if(!f)return;
+ if(mode==='discard'){s.pending=null;log('受信データを破棄。ストレージ・状態に影響なし。','mutedlog');render();return}
+ if(usage()>=storageLimit()){log('保存枠が足りない！ 先にローカルのファイルを削除するかHDDを強化してね。','warn');render();return}
+ if(f.type==='virus'){
+   if(mode==='activate'&&activeVirus()){log('活性ウイルスは1個まで。先に現在のウイルスを停止してね。','warn');return}
+   f.virusState=mode==='activate'?'active':'isolated';
+   s.inventory.unshift(f);s.pending=null;
+   log(mode==='activate'?`☣ 自ら選んで活性化：「${virusDef(f).name}」。成長条件を達成しよう。`:`🔒 「${virusDef(f).name}」を隔離保管。デメリットは発生しない。`,mode==='activate'?'warn':'ok');
+ }else{
+   s.inventory.unshift(f);s.pending=null;
+   if(f.type==='complete'&&!f.split){if(!s.archive.includes(f.name))s.archive.push(f.name);if(f.relicId)awardRelic(f.relicId);growth('complete')}
+   log(`保存完了：「${f.filename}」`,f.type==='complete'?'ok':'mutedlog');
+ }
+ render()}
+function discard(i){let f=s.inventory[i];if(!f)return;const activated=f.type==='virus'&&['active','mature'].includes(f.virusState);if(activated&&!confirm('活性化したウイルスを削除しますか？ 成長状況と効果は失われます。'))return;
+ s.inventory.splice(i,1);log(`削除：「${f.filename}」`, 'mutedlog');render()}
+function cancel(){if(!s.queue)return;if(!confirm('転送を中断しますか？ 投入したAPは戻りません。'))return;s.queue=null;log('転送を中断。投入したAPは返却されない。','warn');render()}
+function virusAction(i,mode){let f=s.inventory[i];if(!f||f.type!=='virus')return;
+ if(mode==='activate'){
+  if(activeVirus()){log('活性化できるウイルスは1個まで。','warn');render();return}
+  f.virusState=f.virusMatured?'mature':'active';if(!f.virusMatured)f.virusProgress=0;log(f.virusMatured?`🌟 「${virusDef(f).name}」を再装着。特典が復活。`:`☣ 「${virusDef(f).name}」を活性化。デメリット発動。`,f.virusMatured?'ok':'warn');render();return;
+ }
+ if(mode==='stop'){
+  if(!spend(1))return;f.virusState=f.virusMatured?'stabilized':'isolated';if(!f.virusMatured)f.virusProgress=0;log(f.virusMatured?`「${virusDef(f).name}」を保管。成長済みの能力は保持される。`:`「${virusDef(f).name}」を停止・隔離。途中経過は失われた。`,'mutedlog');render();return;
+ }
+ if(mode==='sell'){
+  if(['active','mature'].includes(f.virusState)){log('活性化中は引き渡せない。','warn');render();return}
+  if(!spend(2))return;
+  let pay=({C:200,B:550,A:1050,S:1750}[f.grade]||200)+(f.virusMatured?1400:0)+(f.virusProgress||0)*75;
+  s.money+=pay;s.reputation=clamp(s.reputation-13,-100,100);s.karma=clamp(s.karma-14,-100,100);
+  s.inventory.splice(i,1);s.jobsDone++;growth('job');
+  log(`☠ 危険なウイルスを闇取引。${yen(pay)} / 評判 −13 / カルマ −14`,'warn');render();return;
+ }
+}
+function release(i,mode){const f=s.inventory[i];if(!f||f.releasedMode||f.type==='virus')return;if(mode==='good'&&f.type!=='complete')return;if(!spend(1))return;
+ if(mode==='good'){s.reputation=clamp(s.reputation+11,-100,100);s.karma=clamp(s.karma+2,-100,100);s.xp+=hasSkill('seed')?4:2;log('✓ 完全品を放流 / 評判 +11 / カルマ +2（互助的な行動）','ok');if(Math.random()<.22)awardRelic('letter')}
+ else{let gain=rand(220,590);s.money+=gain;s.reputation=clamp(s.reputation-15,-100,100);s.karma=clamp(s.karma-12,-100,100);s.xp++;log(`☠ 偽装データの妨害依頼 / ${yen(gain)} / 評判 −15 / カルマ −12`,'warn');if(Math.random()<.22)awardRelic('mask')}
+ f.releasedMode=mode;growth('release');render()}
+function sellFile(i){const f=s.inventory[i];if(!f||f.type==='virus'||s.salesToday>=2)return;const rate=f.type==='complete'?.35:f.type==='low'?.08:.015;
+ const pay=Math.max(0,Math.floor(gFor(f).pay*rate*(f.rarity==='レア'?1.5:1)));
+ s.money+=pay;s.salesToday++;s.inventory.splice(i,1);log(`小口の引き渡し：「${f.filename}」 ${yen(pay)}。今日の引取 ${s.salesToday}/2`,'mutedlog');render()}
+function learnSkill(id){const k=SKILLS.find(x=>x.id===id);if(!k||hasSkill(id)||points()<1||(k.req&&!hasSkill(k.req)))return;s.skills.push(id);log(`★ 技能を習得：「${k.name}」`,'ok');render()}
+
+function splitGroups(){const group=new Map();for(const f of s.inventory){if(!f.split||f.type!=='complete')continue;const key=f.split.series;if(!group.has(key))group.set(key,new Set());group.get(key).add(f.split.part)}return group}
+function assemble(series){const relevant=s.inventory.filter(x=>x.split&&x.split.series===series&&x.type==='complete');const parts=new Set(relevant.map(x=>x.split.part));if(parts.size!==4){log('パートが揃っていない。','warn');return}if(!spend(1))return;
+ for(let n=1;n<=4;n++){const idx=s.inventory.findIndex(x=>x.split&&x.split.series===series&&x.split.part===n&&x.type==='complete');if(idx>=0)s.inventory.splice(idx,1)}
+ let g=GENRES.find(x=>x.id==='bigGame');const result={id:rand(1,1e9),genreId:'bigGame',name:series+'（復元完成版）',filename:series+'（復元完成版）.iso',size:950,sizeClass:'large',type:'complete',extension:'iso',realExt:'iso',special:['分割復元済み'],rarity:'レア',peers:0};s.inventory.unshift(result);if(!s.archive.includes(result.name))s.archive.push(result.name);s.xp+=12;log(`🏆 分割アーカイブ「${series}」4/4を復元！ 保存枠が3つ空いた。`,'ok');render()}
+function makeOffers(){const slots=['tiny','small','medium','large'];return slots.map(size=>{
+ const g=pick(GENRES.filter(x=>x.size===size));const base={tiny:260,small:720,medium:1730,large:3400}[size];const pay=base+rand(0,Math.round(base*.38));
+ return {id:`${s.day}-${g.id}-${rand(1000,9999)}`,genreId:g.id,size,pay,prepAp:size==='large'?2:1,name:`${g.label}を探してほしい`,detail:`「${g.label}」の正常な完全品を1件納品。分割品なら復元後に納品。`};
+ })}
+function acceptOffer(id){const i=s.offers.findIndex(x=>x.id===id);if(i<0)return;if(s.contracts.length>=4){log('受注枠は最大4件。納品してから追加しよう。','warn');render();return}
+ const c=s.offers.splice(i,1)[0];s.contracts.push(c);log(`📜 依頼受注：「${c.name}」。納品期限なし。`,'mutedlog');render()}
+function matchFile(c){return s.inventory.findIndex(f=>f.genreId===c.genreId&&f.type==='complete'&&!f.split)}
+function deliverContract(id){const j=s.contracts.findIndex(x=>x.id===id);if(j<0)return;const c=s.contracts[j],i=matchFile(c);if(i<0){log('依頼条件を満たす完全品がありません。','warn');render();return}if(!spend(c.prepAp))return;
+ const f=s.inventory.splice(i,1)[0];s.contracts.splice(j,1);let pay=c.pay;if(hasSkill('contacts'))pay=Math.floor(pay*1.15);if(curseEffect('leech'))pay=Math.floor(pay*.75);if(matureEffect('leech'))pay=Math.floor(pay*1.35);
+ s.money+=pay;s.jobsDone++;s.xp+=3;s.reputation=clamp(s.reputation+3,-100,100);log(`📜 納品：「${f.filename}」報酬 ${yen(pay)}。`, 'ok');growth('job');if(Math.random()<.07)awardRelic('repair');render()}
+
+function upgrade(which){let list=which==='line'?LINES:which==='pc'?PCS:which==='storage'?STORAGE:SECURITY;let next=s[which]+1;if(next>=list.length)return;let cost=list[next].cost;if(s.money<cost){log('資金不足。','warn');return}if(!spend(1))return;s.money-=cost;s[which]=next;log(`🛠 強化完了：「${list[next].name}」`,`ok`);render()}
+function nextDay(){const worked=s.ap<=AP_BASE-3;s.day++;s.ap=AP_BASE;s.salesToday=0;s.trend=pick(TRENDS).id;s.offers=makeOffers();if(worked)growth('day');log(`翌日。AP ${AP_BASE}回復。流通の噂：「${trend().name}」。`, 'mutedlog');render()}
+const ENDINGS=[
+ {id:'collection',title:'伝説の収集家',ok:()=>s.archive.length>=10,hint:'異なる完全品を10種類アーカイブ'},
+ {id:'hardware',title:'回線の向こうの自由人',ok:()=>s.money>=7000&&s.line>=1&&s.pc>=1,hint:'資金7,000円以上・回線とPCを各1段階強化'},
+ {id:'trusted',title:'名もなき支援者',ok:()=>s.reputation>=60&&s.karma>=10&&s.jobsDone>=3,hint:'評判+60以上・カルマ+10以上・依頼3回達成'},
+ {id:'outlaw',title:'恐れられた放流者',ok:()=>s.reputation<=-55&&s.karma<=-40,hint:'評判−55以下・カルマ−40以下'},
+ {id:'virus',title:'呪いを手懐けた者',ok:()=>s.virusAchievements>=1,hint:'ウイルスを1体成長させる'},
+ {id:'relic',title:'珍品に取り憑かれた人',ok:()=>s.relics.length===RELICS.length,hint:'珍品アルバムを全種類収集'},
+ {id:'secret',title:'404の向こう側',ok:()=>s.secretUnlocked,hint:'3つの暗号の手がかりを集め、正しいコードを入力'}
+];
+function ending(id){const item=ENDINGS.find(x=>x.id===id);if(!item||!item.ok())return;
+ if(!s.seenEndings.includes(id))s.seenEndings.push(id);render();alert(`★ エンディング：${item.title} ★\nここまでの軌跡がひとつの結末になった。\n（試作版の演出）\n\nゲームはこのまま続けられます。`)}
+function decipher(){const clues=['cursor','code','browser'];if(!clues.every(x=>s.relics.includes(x))){log('暗号の手がかりがまだ揃っていません。','warn');render();return}
+ const el=$('cipher-code');if(!el)return;let v=el.value.trim().toUpperCase().replace(/\s/g,'');if(v==='404'){s.secretUnlocked=true;log('🔑 暗号が解けた。隠されたエンディングが解放された！','ok');render()}else{log('暗号が違う。珍品の説明を見直そう。','warn');render()}}
+
+function save(){persist();log(storageOk?'このブラウザにセーブしました。':'この環境は自動保存ができません。バックアップを書き出してください。',storageOk?'ok':'warn');render()}
+function exportSave(){const blob=new Blob([JSON.stringify({version:4,data:s},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=`undernet_save_day${s.day}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);log('セーブデータをJSONで書き出しました。','ok');render()}
+function importSaveFile(file){if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const x=JSON.parse(reader.result);if(x.version!==4||!x.data||!Number.isInteger(x.data.day)||!Array.isArray(x.data.inventory)||!Array.isArray(x.data.archive))throw Error('形式が異なります');if(!confirm('現在の進行をバックアップで置き換えますか？'))return;s={...NEW(),...x.data};if(!s.offers?.length)s.offers=makeOffers();log('バックアップを復元しました。','ok');render()}catch(e){alert('復元できませんでした。α0.4で出力したJSONを選んでください。')}};reader.readAsText(file)}
+function reset(){if(!confirm('α0.4の進行を初期化しますか？（α0.3のセーブは残ります）'))return;s=NEW();s.offers=makeOffers();log('ニューゲーム開始。','ok');search(true)}
+function render(){
+ const lv=level(),used=usage(),limit=storageLimit(),act=activeVirus();
+ $('day-title').textContent=`2003年 / DAY ${String(s.day).padStart(2,'0')}`;
+ $('ap-summary').textContent=`残り ${s.ap}/${AP_BASE} AP ｜ 所持金 ${yen(s.money)} ｜ HDD ${used}/${limit}`;
+ $('trend-note').textContent=`▣ 今日の噂：${trend().name} — ${trend().desc}`;
+ $('search-button').disabled=s.ap<searchCost()||!!s.pending;
+ $('search-cost').textContent=`閲覧無料 / 再検索 ${searchCost()} AP`;
+ const rep=s.reputation>=0?`信用 +${s.reputation}`:`警戒 ${Math.abs(s.reputation)}`;
+ const karma=s.karma>=0?`配慮寄り +${s.karma}`:`加害寄り ${s.karma}`;
+ $('stats').innerHTML=`<div class="stat"><span>所持金</span><strong>${yen(s.money)}</strong></div><div class="stat"><span>残りAP</span><strong>${s.ap}/${AP_BASE}</strong></div><div class="bar"><i style="width:${100*s.ap/AP_BASE}%"></i></div><div class="stat"><span>鑑定 Lv.</span><strong>${lv}（${s.xp} XP）</strong></div><div class="stat"><span>評判（信用 ↔ 警戒）</span><strong>${rep}</strong></div><div class="bar"><i style="width:${(s.reputation+100)/2}%"></i></div><div class="stat"><span>カルマ（行動の積み重ね）</span><strong>${karma}</strong></div><div class="bar heat"><i style="width:${(s.karma+100)/2}%"></i></div><div class="stat"><span>保存枠（HDD）</span><strong>${used}/${limit}</strong></div><div class="bar"><i style="width:${clamp(100*used/Math.max(1,limit),0,100)}%"></i></div><div class="stat"><span>完全品アーカイブ</span><strong>${s.archive.length}種</strong></div><div class="stat"><span>珍品アルバム</span><strong>${s.relics.length}/${RELICS.length}</strong></div><p class="hint">評判は周囲からの評価、カルマは自分の行動の記録。罪悪感を数値化したものではありません。${act?`<br>☣ 活性中：${esc(virusDef(act).name)}`:''}${storageOk?'':'<br>⚠ このブラウザでは自動保存不可。バックアップを使用してください。'}</p>`;
+ $('upgrades').innerHTML=[['line','回線',LINES],['pc','PC',PCS],['storage','保存容量',STORAGE],['security','隔離解析',SECURITY]].map(([key,label,list])=>{const next=list[s[key]+1];return `<div class="upgrade"><b>${label}</b><div class="up-row"><span>${esc(list[s[key]].name)}${key==='storage'?'（'+list[s[key]].slots+'枠）':''}</span>${next?`<button class="btn small" data-action="upgrade" data-which="${key}" ${s.ap<1||s.money<next.cost?'disabled':''}>強化 ${yen(next.cost)} / 1 AP</button>`:'<span class="tag good">MAX</span>'}</div></div>`}).join('');
+ $('skills').innerHTML=`<div class="career"><strong>未使用の技能ポイント：${points()} pt</strong><p class="info">鑑定レベルが上がるとポイントを獲得。取得済みは永続で、運任せのスキル抽選はありません。</p></div>`+SKILLS.map(k=>{let have=hasSkill(k.id),locked=k.req&&!hasSkill(k.req);return `<div class="skill"><span class="branch">${k.branch}</span> <b>${esc(k.name)}</b><p class="mini">${esc(k.desc)}${locked?`<br>前提：${esc(SKILLS.find(t=>t.id===k.req)?.name||'')}`:''}</p><button class="btn small ${have?'green':'blue'}" data-action="skill" data-id="${k.id}" ${have||locked||points()===0?'disabled':''}>${have?'取得済み':locked?'未解放':'習得 1 pt'}</button></div>`}).join('');
+ if(s.queue){const q=s.queue,done=q.total-q.remaining,max=Math.min(s.ap,q.remaining),initial=Math.min(max,3);
+ $('transfer').innerHTML=`<div class="meter"><strong>${esc(q.file.filename)}</strong><div class="meta">${q.file.size} MB ｜ 全 ${q.total} AP / 投入済み ${done} AP</div><div class="bar"><i style="width:${100*done/q.total}%"></i></div><p class="info">必要APまで何日かけてもOK。今日使うAPを自分で決められる。</p><div class="range-row"><label for="ap-invest">今回の投入</label><input id="ap-invest" aria-label="投入AP" type="range" min="1" max="${Math.max(1,max)}" step="1" value="${Math.max(1,initial)}" ${max===0?'disabled':''}><output id="ap-value">${max?initial:0} AP</output></div><div class="ops"><button class="btn blue" data-action="continue" ${max===0?'disabled':''}>APを投入して転送</button><button class="btn red" data-action="cancel">中止（投入APは返らない）</button></div><p class="mini">残り必要AP ${q.remaining} / 今日の残り ${s.ap}　｜ DAY ${q.started} 開始</p></div>`}
+ else $('transfer').innerHTML='<p class="empty">転送中のファイルはありません。検索結果から開始してね。</p>';
+ if(s.pending){const f=s.pending,v=f.type==='virus',free=used<limit;
+ $('pending').innerHTML=`<div class="decision"><b>${v?'☣ ウイルスを検出！':'📦 ダウンロード完了！'}</b><p>${esc(f.filename)} <span class="tag ${f.type==='complete'?'good':'bad'}">${QUALITY[f.type][0]}</span><br>${esc(gFor(f).label)} / ${SIZE[f.sizeClass]?.label||'不明'} / ${f.size} MB ${f.split?`/ 分割 ${f.split.part}/${f.split.count}`:''}</p>${v?`<p class="mini">${esc(virusDef(f).name)}（成長性 ${f.grade}）。${esc(virusDef(f).curse)} → 達成で ${esc(virusDef(f).blessing)}。成長条件 ${grade(f).need}回。</p>`:`<p class="mini">実形式：.${esc(f.realExt||f.extension)} / 希少度：${esc(f.rarity||'通常')}。正常な収集品はアーカイブへ登録される。</p>`}<div class="ops"><button class="btn red small" data-action="pending" data-mode="discard">🗑 即破棄</button>${v?`<button class="btn green small" data-action="pending" data-mode="isolate" ${!free?'disabled':''}>🔒 隔離・保持</button><button class="btn orange small" data-action="pending" data-mode="activate" ${!free||act?'disabled':''}>☣ 活性化</button>`:`<button class="btn green small" data-action="pending" data-mode="store" ${!free?'disabled':''}>📥 保存</button>`}</div>${!free?'<p class="hint">HDD満杯。保管タブで削除か、育成タブで保存容量を強化してください。</p>':''}</div>`;
+ }else $('pending').innerHTML='<div class="empty">未処理の受信ファイルはありません。</div>';
+ $('results').innerHTML=s.candidates.map((f,i)=>{const lvl=level(),suspect=f.peers<=4?'共有者が少ない':/\.(exe|scr)$/.test(f.filename)?'実行形式のファイルに注意':f.split?'全パートを揃える必要あり':f.sizeClass==='large'?'大容量。転送時間に注意':'目立つ兆候はなし';const detected=['完全品らしい','劣化の気配','欠けているかも','名前と中身が違いそう','破損の兆候','実行コードの疑い'];let types=Object.keys(QUALITY),idx=Math.max(0,types.indexOf(f.type)),reliability=clamp(.62+lv*.035+s.security*.065+(hasSkill('signature')?.13:0)-(curseEffect('mirage')?.23:0)+(matureEffect('mirage')?.19:0),.42,.96);const guess=f.signal<reliability?idx:(idx+1+Math.floor(f.signal*5))%6;
+ return `<div class="file"><span class="fi">${f.sizeClass==='tiny'?'🎵':f.sizeClass==='large'?'💿':f.sizeClass==='medium'?'📼':'📚'}</span><div><div class="fn">${esc(f.filename)}</div><div class="meta">${esc(gFor(f).label)}｜${SIZE[f.sizeClass]?.label||'不明'} ${f.size} MB｜ピア ${f.peers}｜必要 ${cost(f)} AP${f.split?'｜分割 '+f.split.part+'/'+f.split.count:''}${hasSkill('rumor')?'｜'+esc(f.rarity):''}</div>${lvl>=3||s.security>=1||hasSkill('trace')?`<div class="clue">⚠ ${suspect}</div>`:''}${lvl>=5||s.security>=2||hasSkill('signature')?`<div class="clue">🔎 推定：${detected[guess]}（誤判定あり）</div>`:''}</div><button class="btn blue small" data-action="download" data-index="${i}" ${s.queue||s.pending?'disabled':''}>転送登録</button></div>`}).join('')||'<p class="empty">再検索してください。</p>';
+ $('inventory').innerHTML=`<div class="strip">保存 ${used}/${limit} 枠。1ファイル＝1枠。分割ファイルは1パートで1枠。小口引取は1日2回まで（依頼の報酬より少額）。</div>`+(s.inventory.length?s.inventory.map((f,i)=>{
+ const vi=f.type==='virus',q=QUALITY[f.type]||['不明','📁'];const v=vi?virusDef(f):null,vs=vi?f.virusState||'isolated':null;
+ let actions=vi?`${(vs==='isolated'||vs==='stabilized')?`<button class="btn orange small" data-action="virus" data-mode="activate" data-index="${i}" ${act?'disabled':''}>${f.virusMatured?'🌟 再装着':'☣ 活性化'}</button><button class="btn red small" data-action="virus" data-mode="sell" data-index="${i}" ${s.ap<2?'disabled':''}>闇取引（2 AP）</button>`:`<button class="btn red small" data-action="virus" data-mode="stop" data-index="${i}" ${s.ap<1?'disabled':''}>停止・隔離（1 AP）</button>`}`:
+ `${!f.releasedMode?`${f.type==='complete'?`<button class="btn green small" data-action="release" data-mode="good" data-index="${i}" ${s.ap<1?'disabled':''}>良品放流（1 AP）</button>`:''}<button class="btn red small" data-action="release" data-mode="fake" data-index="${i}" ${s.ap<1?'disabled':''}>偽装放流（1 AP）</button>`:''}<button class="btn small" data-action="sell" data-index="${i}" ${s.salesToday>=2?'disabled':''}>小口引取</button>`;
+ return `<div class="section"><b>${q[1]} ${esc(f.filename)} <span class="tag ${f.type==='complete'?'good':'bad'}">${q[0]}</span> ${f.releasedMode?'<span class="tag good">放流済み</span>':''}</b><p class="meta">${esc(gFor(f).label)} / 表示 .${esc(f.extension||'?')} → 実形式 .${esc(f.realExt||f.extension||'?')} / 希少度 ${esc(f.rarity||'通常')}${f.split?' / '+f.split.part+'/'+f.split.count:''}${f.special?.length?' / '+esc(f.special.join('・')):''}</p>${vi?`<p class="mini">☣ ${esc(v.name)}・成長 ${esc(f.grade||'C')} ｜ ${vs==='isolated'?'🔒 隔離中':vs==='stabilized'?'🌟 成長済み・保管中':vs==='active'?`呪い中 ${f.virusProgress||0}/${grade(f).need}`:'🌟 特典発動中'}<br>${esc(v.curse)} → ${esc(v.blessing)}<br>条件：${esc(v.condition)}</p>`:''}<div class="ops">${actions}<button class="btn small" data-action="discard" data-index="${i}">削除</button></div></div>`
+ }).join(''):'<p class="empty">保存データなし。</p>');
+ const groups=splitGroups();$('splits').innerHTML=groups.size?Array.from(groups.entries()).map(([name,parts])=>`<div class="section"><b>💿 ${esc(name)}</b><p class="meta">${[1,2,3,4].map(i=>parts.has(i)?'●':'○').join(' ')}　${parts.size}/4 パート</p><button class="btn green small" data-action="assemble" data-series="${esc(name)}" ${parts.size<4||s.ap<1?'disabled':''}>4つを結合・復元（1 AP）</button></div>`).join(''):'<p class="empty">大型ゲームの分割パートを保存すると、ここに表示されます。</p>';
+ const offers=s.offers.map(c=>`<div class="contract"><b>📜 ${esc(c.name)}</b><p class="sub">${esc(c.detail)}<br>報酬：${yen(c.pay)}／納品時 ${c.prepAp} AP</p><button class="btn blue small" data-action="accept" data-id="${esc(c.id)}" ${s.contracts.length>=4?'disabled':''}>無料で受注</button></div>`).join('');
+ const accepted=s.contracts.map(c=>{const i=matchFile(c);return `<div class="contract active"><b>📌 受注中：${esc(c.name)}</b><p class="sub">報酬：${yen(c.pay)} / 納品 ${c.prepAp} AP / 期限なし<br>${i>=0?'✅ 該当ファイル：'+esc(s.inventory[i].filename):'必要な完全品を探してください。'}</p><button class="btn green small" data-action="deliver" data-id="${esc(c.id)}" ${i<0||s.ap<c.prepAp?'disabled':''}>${i<0?'納品待ち':'納品して報酬を受け取る'}</button></div>`}).join('');
+ $('jobs').innerHTML=`<div class="strip">通常バイトは廃止。ファイルを集めて依頼へ納品するのが主な資金源。受注・掲示板閲覧は無料、納品準備でAPを消費。依頼品は納品すると手元からなくなります（アーカイブ記録は残る）。</div><h3 style="margin:10px 0 7px;font-size:13px">受注中（${s.contracts.length}/4）</h3>${accepted||'<p class="empty">依頼はまだありません。</p>'}<h3 style="margin:12px 0 7px;font-size:13px">本日の募集</h3>${offers||'<p class="empty">本日の募集は受け付け終了。翌日に更新されます。</p>'}<p class="explain">闇の依頼は「保管」タブの隔離ウイルスから。金策の抜け道には警戒やカルマの代償があります。</p>`;
+ $('album').innerHTML=`<div class="bar"><i style="width:${100*s.relics.length/RELICS.length}%"></i></div><p class="mini" style="margin:0 0 9px">${s.relics.length}/${RELICS.length} 種類 ・ 4個ごとに記念報酬</p><div class="album">${RELICS.map((r,i)=>{const found=s.relics.includes(r.id);let hint=r.id==='cursor'?' 暗号の1桁目：4':r.id==='code'?' 暗号の2桁目：0':r.id==='browser'?' 暗号の最後は最初と同じ。':'';return `<div class="slot ${found?'found':''}"><b>${String(i+1).padStart(2,'0')} ${found?esc(r.name):'？？？？'}</b><span>${found?esc(r.desc+hint):r.src==='tiny'?'極小ファイルに潜む':r.src==='small'?'小容量ファイルに潜む':r.src==='medium'?'中容量ファイルに潜む':r.src==='large'?'巨大ファイルに潜む':r.src==='job'?'裏仕事の噂':'放流者に関係する'}</span></div>`}).join('')}</div>`;
+ const clues=['cursor','code','browser'],got=clues.filter(x=>s.relics.includes(x)).length;
+ $('goals').innerHTML=`<p class="explain">エンディングは条件を満たすと解放。見るタイミングは自由で、見た後も探索を続けられます。</p>${ENDINGS.map(e=>`<div class="section"><b>${s.seenEndings.includes(e.id)?'🏆':e.ok()?'✨':'🔒'} ${esc(e.title)}</b><p class="mini">${esc(e.hint)}</p><button class="btn ${e.ok()?'green':''} small ending-btn" data-action="ending" data-id="${e.id}" ${e.ok()?'':'disabled'}>${s.seenEndings.includes(e.id)?'もう一度見る':e.ok()?'エンディングを見る':'未解放'}</button></div>`).join('')}<div class="meter"><strong>⌨ 隠し端末</strong><p class="info">珍品「踊るカーソル」「画像に埋め込まれた暗号」「謎の初期ブラウザ」に手がかり。発見 ${got}/3</p><div class="range-row"><input class="codeinput" id="cipher-code" maxlength="16" placeholder="暗号を入力" aria-label="暗号の入力" ${got<3?'disabled':''}><button class="btn blue" data-action="decipher" ${got<3||s.secretUnlocked?'disabled':''}>解読</button></div></div>${s.archive.length?`<p class="explain" style="margin-top:8px">完全品の記録（${s.archive.length}種）：${s.archive.slice(-16).map(esc).join('、')}</p>`:''}`;
+ $('log').innerHTML=s.logs.map(x=>`<div class="${esc(x.type)}">[D${String(x.day).padStart(2,'0')}] ${esc(x.text)}</div>`).join('')||'<p>待機中</p>';
+ persist();
+}
+
+document.addEventListener('click',e=>{const tab=e.target.closest('.mobile-nav [data-tab]');if(tab){document.body.dataset.tab=tab.dataset.tab;document.querySelectorAll('[data-tab]').forEach(t=>{t.classList.toggle('active',t===tab);t.setAttribute('aria-current',t===tab?'page':'false')});window.scrollTo(0,0);return}
+ const el=e.target.closest('[data-action]');if(!el||el.disabled)return;const action=el.dataset.action,i=Number(el.dataset.index);
+ if(action==='next')nextDay();else if(action==='save')save();else if(action==='export')exportSave();else if(action==='import')$('import-file').click();else if(action==='reset')reset();else if(action==='search')search();else if(action==='download')startDownload(i);else if(action==='continue')advance(Number($('ap-invest')?.value));else if(action==='cancel')cancel();else if(action==='pending')takePending(el.dataset.mode);else if(action==='discard')discard(i);else if(action==='release')release(i,el.dataset.mode);else if(action==='virus')virusAction(i,el.dataset.mode);else if(action==='upgrade')upgrade(el.dataset.which);else if(action==='accept')acceptOffer(el.dataset.id);else if(action==='deliver')deliverContract(el.dataset.id);else if(action==='sell')sellFile(i);else if(action==='skill')learnSkill(el.dataset.id);else if(action==='assemble')assemble(el.dataset.series);else if(action==='ending')ending(el.dataset.id);else if(action==='decipher')decipher();
+});
+document.addEventListener('input',e=>{if(e.target.id==='ap-invest'){$('ap-value').textContent=e.target.value+' AP'}});
+$('import-file').addEventListener('change',e=>{const f=e.target.files?.[0];if(f)importSaveFile(f);e.target.value=''});
+
+if(imported)log('α0.3の進行を引き継ぎました。混沌は削除し、カルマと依頼・技能を追加しました。','ok');
+if(!s.logs.length)log('接続完了。怪しいネットワークにログインした。','ok');
+if(!s.offers.length)s.offers=makeOffers();if(!s.candidates.length)search(true);else render();
+})();
+</script></body></html>
