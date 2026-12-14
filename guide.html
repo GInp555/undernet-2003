@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>はじめての遊び方 | UNDERNET 2003</title>
+<style>
+:root{font-family:"Yu Gothic",Meiryo,system-ui,sans-serif;color:#203a52;background:#14273d}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#294c6d 0%,#0e1e35 80%);min-height:100vh;padding:20px}
+.wrap{max-width:920px;margin:auto;background:#f0f4fa;border:1px solid #668ba7;box-shadow:0 12px 50px #0006;border-radius:12px;overflow:hidden}
+header{padding:25px 28px;background:linear-gradient(100deg,#123665,#256d9a);color:white}header small{font-weight:700;letter-spacing:.15em;color:#b6ddf5}
+h1{font-size:clamp(22px,4vw,32px);margin:7px 0 10px}header p{margin:0;color:#e2f2fd;line-height:1.75}
+nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px}a.btn{display:inline-block;background:#f8fbff;color:#164369;border:1px solid #b2d3ea;padding:10px 16px;text-decoration:none;border-radius:6px;font-weight:700;font-size:14px}
+a.btn.primary{background:#f7d780;color:#4d3a10;border-color:#eed08c}
+main{padding:22px 25px 30px}.callout{background:#e2f5e9;border:1px solid #9bd1b5;border-radius:7px;padding:13px 16px;font-weight:700;margin-bottom:22px;line-height:1.8}
+h2{font-size:18px;color:#1d5279;border-bottom:2px solid #c9dcea;padding:0 0 8px;margin:26px 0 13px}
+.steps{display:grid;gap:10px}.step{display:grid;grid-template-columns:42px 1fr;gap:12px;background:white;border:1px solid #cedde9;border-radius:8px;padding:14px}
+.num{width:38px;height:38px;display:flex;justify-content:center;align-items:center;background:#206ba1;color:#fff;font-weight:bold;border-radius:8px;font-size:18px}
+.step h3{font-size:15px;margin:0 0 5px;color:#133c67}.step p{font-size:13px;line-height:1.85;margin:0}p,li{line-height:1.85}p{font-size:14px}ul{margin:8px 0;padding-left:1.4em;font-size:14px}
+.key{display:inline-block;border:1px solid #c8d6e5;border-radius:5px;padding:1px 7px;background:#fff;font-weight:700;color:#235684}
+.meter{display:flex;gap:6px;margin:13px 0}.meter span{height:16px;width:36px;background:linear-gradient(#4eb9e8,#2278be);border:1px solid #1e6499;border-radius:3px}
+.note{background:#fff9e8;border-left:4px solid #e8b750;padding:12px 15px;font-size:13px;margin:13px 0;line-height:1.85}
+.table{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.item{background:white;border:1px solid #d2deeb;border-radius:8px;padding:12px 14px}.item b{display:block;color:#205781;margin-bottom:5px}.item span{font-size:13px;line-height:1.7;display:block}
+details{background:white;border:1px solid #d2deeb;border-radius:6px;margin:9px 0;padding:11px 14px}summary{cursor:pointer;font-weight:700;color:#24557f;font-size:14px}details p{margin:8px 0 0;font-size:13px}
+footer{font-size:12px;line-height:1.8;color:#52677e;background:#e0e9f3;padding:16px 25px;border-top:1px solid #c6d7e7}
+@media(max-width:600px){body{padding:0}.wrap{border-radius:0}header{padding:21px 18px}main{padding:16px 15px 26px}.table{grid-template-columns:1fr}.step{padding:11px}.step p{font-size:13px}}
+</style></head>
+<body><div class="wrap"><header><small>UNDERNET 2003 / α 0.5</small><h1>はじめての遊び方</h1>
+<p>まずは「探す・拾う・納品する」。<br>難しい仕組みは、慣れてから覚えれば大丈夫。</p>
+<nav><a class="btn primary" href="./">🎮 ゲームを開く</a><a class="btn" href="#start">最初の5操作</a><a class="btn" href="#faq">困ったとき</a></nav></header>
+<main><div class="callout">🔁 基本の流れ：ファイルを探す → ダウンロード → 保存 → 依頼に納品 → お金でPCを強化</div>
+<h2 id="start">最初にやることは、この5つ</h2>
+<div class="steps">
+<div class="step"><div class="num">1</div><div><h3>「🔎 探索」で転送登録</h3><p>「ネットワーク検索」の候補から、まずは<b>必要な時間マスが少ないファイル</b>を選び、「転送登録」を押そう。</p></div></div>
+<div class="step"><div class="num">2</div><div><h3>時間マスを投入</h3><p>「転送キュー」に表示されるスライダーで投入するマス数を選び、「選んだマスを投入」。進捗が満タンになれば受信完了。<b>何日かかってもOK</b>。</p></div></div>
+<div class="step"><div class="num">3</div><div><h3>結果を見て「保存」</h3><p>「受信後の選択」でファイルの正体を確認。最初は<b>「完全品」を保存</b>しよう。ハズレや危ないものは破棄してOK。</p></div></div>
+<div class="step"><div class="num">4</div><div><h3>「📜 依頼」でワンタッチ納品</h3><p>依頼に合う完全品が手元にあれば、ボタンを押して即納品。<b>時間マスは不要</b>。依頼に合わない完全品でも、常設の引取窓口に1日1件納品できる。</p></div></div>
+<div class="step"><div class="num">5</div><div><h3>「🛠 育成」でPCを強化</h3><p>稼いだお金で回線、PC、HDDなどを強化しよう。次の探索が快適になる。スキルの振り直しは無料。</p></div></div>
+</div>
+<h2>🔷 時間マスって何？</h2><p>その日の活動時間。<b>1日6マス</b>使えて、左の「翌日へ」で回復するよ。</p>
+<div class="meter" aria-label="時間マス6つ"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<ul><li>ダウンロードには好きな数を投入できる。途中の進捗は翌日に持ち越せる。</li><li>初回検索は無料。再検索にはマスを使う。</li><li>依頼の納品やPCの買い物は、時間マスを消費しない。</li><li>転送は同時に1件。中止した場合、投入済みのマスは戻らない。</li></ul>
+<div class="note">💡 序盤は「短時間で落とせそうなファイルを狙う → 完全品なら納品」だけで進めてみよう。大容量のファイルやウイルスは慣れてからでOK。</div>
+<h2>画面の5つのタブ</h2><div class="table">
+<div class="item"><b>🔎 探索</b><span>検索、ダウンロード、受信後の保存・破棄</span></div>
+<div class="item"><b>📜 依頼</b><span>完全品を納品してお金を稼ぐ</span></div>
+<div class="item"><b>📦 保管</b><span>ファイル整理、放流、ウイルス、分割復元</span></div>
+<div class="item"><b>🛠 育成</b><span>PCの買い物と4系統のスキル育成</span></div>
+<div class="item"><b>📖 記録</b><span>珍品、結末、通信ログ、ゲーム内説明書</span></div>
+</div>
+<h2>慣れてから覚えればいいこと</h2>
+<details><summary>📦 ファイルの当たり外れ</summary><p>名前・拡張子は必ずしも信用できない。完全品、劣化、欠落、偽装、破損、ウイルスなどがある。鑑定の経験を積めば、少しずつ判断材料が増える。</p></details>
+<details><summary>⚖ 評判とカルマ</summary><p>評判は周囲からの信用・警戒。カルマはネットワークに与えた影響。<b>カルマの＋方向が汚染</b>で、悪質な放流が続くとネットワークは荒廃する。</p></details>
+<details><summary>☣ ウイルス</summary><p>ウイルスを拾ったら「即破棄・隔離・活性化」を選べる。隔離は無害。活性化はデメリットを負う代わりに、条件達成で強い効果を得られることがある。無理に使わなくても大丈夫。</p></details>
+<details><summary>🚨 逮捕リスク</summary><p>平常・注意・危険・極めて危険の4段階。危険な放流や取引で高まることがある。逮捕されたらそのプレイは強制終了。警告が出たら慎重に判断しよう。</p></details>
+<details><summary>🏆 珍品とエンディング</summary><p>珍品は「記録」のアルバムに登録される。通常のエンディングは条件達成後に自分の意思で見ることができ、遊び続けられる。</p></details>
+<h2 id="faq">困ったとき</h2>
+<details open><summary>ボタンが押せない／進まない</summary><p>転送中のファイルがある、受信済みのファイルを未処理、時間マスが足りないなどが考えられる。まず「転送キュー」「受信後の選択」を確認しよう。</p></details>
+<details><summary>納品ボタンが押せない</summary><p>依頼に合う「完全品」が必要。ジャンルが違う、破損している、分割パートが揃っていない場合は納品できない。常設の引取窓口も確認してみよう。</p></details>
+<details><summary>ファイルが保存できない</summary><p>HDDの保存枠が満杯かも。「📦 保管」で不要なものを削除するか、「🛠 育成」でHDDを強化しよう。</p></details>
+<details><summary>セーブが消えた／別のスマホで続きがしたい</summary><p>進行はブラウザごとに保存される。ゲーム画面上部の「設定」からJSONバックアップを作り、別端末で「復元」しよう。ブラウザのサイトデータを消すとセーブも消える場合があるよ。</p></details>
+<div style="text-align:center;margin-top:25px"><a class="btn primary" href="./">🎮 ゲームへ戻る</a></div>
+</main><footer>UNDERNET 2003 α0.5 — 試作版のため、仕様・数値・バランスは変更される可能性があります。実際のP2P接続、ファイル交換、ウイルス実行は行いません。</footer></div></body></html>
