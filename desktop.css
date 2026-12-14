@@ -137,3 +137,87 @@ dialog::backdrop{background:#0c203575}
  .side .panel{margin-bottom:4px}
  .time-wrap .time-slots{margin-top:2px}
 }
+
+/* α0.6 — transfers and receipts */
+.title a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.layout,.receipt,.transfer-row,.section,.contract,.file,.ops,.subnav{overflow-wrap:anywhere}
+#transfer{padding:0 10px}
+#capacity{font:12px "Yu Gothic UI",sans-serif;letter-spacing:0}
+.transfer-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #cad9ea;font-size:13px}
+.transfer-row:last-child{border:0}
+.transfer-row small{font-size:12px;color:#425d7c}
+.transfer-row strong{color:#104f98}
+.transfer-row .bar{height:9px;margin:3px 0}
+.invest{display:flex;gap:5px}
+.invest select{border:1px solid #869eb8;background:#f7fbff;color:#173f72;font:inherit;font-weight:700;padding:4px}
+.blocked{font-size:12px;color:#8a3b0e;padding:6px;background:#fff1da}
+#pending{position:relative;padding:0}
+.receipt{background:linear-gradient(110deg,#f5ffff,#def6f0);border-left:5px solid #248675;padding:12px;color:#144f45;font-size:13px}
+.result-title{display:flex;gap:11px;align-items:center}
+.result-title>div{min-width:0}
+.result-title .scene{display:block;width:100px;flex:none;margin:0;order:0}
+.result-title h3{font-size:19px;line-height:1.5}
+.receipt p,.virus-info{margin-top:6px;line-height:1.65}
+.receipt.rare,.receipt.relic{border-color:#f9bb38;background:linear-gradient(120deg,#152c58,#413664);color:#fff4bb}
+.receipt.rare h3,.receipt.relic h3{color:#ffdb6b}
+.receipt.low,.receipt.cut{border-color:#a18e6a;color:#584523;background:#fff9ed}
+.receipt.virus,.receipt.corrupt,.receipt.fake{border-color:#cc4855;background:#fff1f2;color:#7f1f36}
+.virus-info{border-left:3px solid #8a6496;padding:5px 9px;font-size:12px;color:#542559;background:#f7f0fa}
+.opening .receipt,.opening #status{visibility:hidden}
+#unpack{position:absolute;inset:0;width:100%;height:100%;border:0;background:repeating-linear-gradient(#173e68 0 2px,#12335a 2px 4px);color:white;font-size:13px}
+#unpack b{color:#73ffda;font:700 21px Consolas,monospace}
+:is([data-mood=done],[data-mood=assemble],[data-mood=good],[data-mood=cash],[data-mood=upgrade]) .scene,
+.receipt:is(.done,.rare,.relic) .scene{background-position:100% 0}
+:is([data-mood=mutation],[data-mood=corrupt]) .scene,.receipt:is(.virus,.corrupt) .scene{background-position:0 100%}
+:is([data-mood=fake],[data-mood=low],[data-mood=cut]) .scene,.receipt:is(.low,.cut,.fake) .scene{background-position:100% 100%}
+#toast{font-size:13px;line-height:1.6;overflow-wrap:anywhere;max-height:60dvh;top:14%;border-radius:3px}
+#toast strong{font-size:18px}
+#toast.cash,#toast.good,#toast.upgrade{border-color:#89f4d7;color:#acffdf}
+#toast.mutation{background:repeating-linear-gradient(#301640 0 2px,#241137 2px 4px);border-color:#e59fff;color:#ffdefe}
+#toast.relic,#toast.assemble{top:20%;background:radial-gradient(ellipse at top,#544676,#112346);border-color:#ffcf63;color:#ffe9a1}
+#toast img{width:min(130px,20vh)}
+@media(min-width:900px){
+ #toast{top:auto;bottom:7%}
+ #toast.relic,#toast.assemble{bottom:auto}
+ #workspace{scroll-padding-block:8px}
+}
+@media(max-width:899px){
+ .title{flex-wrap:wrap;gap:4px}
+ .title .actions{margin-left:auto;gap:3px}
+ .title .btn{padding:4px 6px}
+ .invest select{font-size:16px;flex:1;min-width:0}
+ .invest .btn{min-height:42px;flex:1}
+ .transfer-row{grid-template-columns:1fr;gap:5px}
+ .file>.btn{white-space:nowrap}
+ .ops .btn{min-height:42px}
+ #workspace{scroll-margin-top:6px}
+ .layout{padding:7px}
+ .head small{letter-spacing:0}
+ .result-title .scene{width:72px}
+ .receipt{padding:9px}
+ .receipt .ops{gap:4px}
+ .receipt .btn{padding:6px}
+ #toast{padding:9px 12px;top:7%}
+ #toast strong{font-size:16px}
+ .subnav button{padding:5px}
+ .range-row .codeinput{width:100%;min-width:0}
+ body{scroll-padding-bottom:140px}
+ html{scroll-padding-bottom:140px}
+}
+@media(max-width:365px){
+ .title .btn{padding:4px}
+ .title h1{font-size:12px}
+ .head h2{font-size:13px}
+ #capacity{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{transition:none!important;animation:none!important}
+}
+
+.jump{font:700 12px "Yu Gothic UI",sans-serif;color:#154a84;background:#f7fbff;border:1px solid #a2b7cd;padding:4px 7px;min-height:30px}
+#toast img{aspect-ratio:1}
+@media(max-width:365px){
+ .head:has(#capacity){padding:5px}
+ .head:has(#capacity) h2{font-size:12px}
+ .jump{padding:3px}
+}

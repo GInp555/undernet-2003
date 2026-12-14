@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>UNDERNET 2003 α0.5｜P2Pの歩き方（仮）</title>
+<title>UNDERNET 2003 α0.6｜P2Pの歩き方（仮）</title>
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="desktop.css">
 </head>
 <body data-tab="explore">
 <div class="shell">
 <header class="title">
- <h1>◈ UNDERNET <em>2003</em> <small>α 0.5</small></h1>
+ <h1>◈ UNDERNET <em>2003</em> <small>α 0.6</small></h1>
  <div class="actions">
-  <button id="sound" class="btn">SE OFF</button>
+  <a class="btn" href="guide.html" target="_blank" rel="noopener">遊び方</a>
+  <button title="効果音の切替" id="sound" class="btn">SE OFF</button>
   <button class="btn" data-action="save">保存</button>
   <button class="btn" id="settings">設定</button>
  </div>
@@ -39,9 +40,9 @@
 <button type="button" data-tab="record"><span>📖</span>記録</button></nav>
  <div id="workspace">
  <div data-view="explore" id="tutorial"></div>
- <section class="panel" data-view="explore"><div class="head"><h2>転送キュー</h2><small>DOWNLOAD</small></div><div class="body" id="transfer"></div></section>
  <section class="panel" data-view="explore"><div class="head"><h2>受信後の選択</h2><small>REVIEW / QUARANTINE</small></div><div class="body" id="pending"></div></section>
- <section class="panel" data-view="explore"><div class="head"><h2>ネットワーク検索</h2><small>FILE SEARCH</small></div><div class="body"><div class="space"><span class="explain" id="search-cost">閲覧無料 / 再検索 1 AP</span><button class="btn blue small" id="search-button" data-action="search">🔍 再検索</button></div><div class="files" id="results"></div></div></section>
+ <section class="panel" data-view="explore"><div class="head"><h2>転送キュー</h2><small id="capacity">予約</small><button class="jump" data-action="toSearch">検索へ ↓</button></div><div class="body" id="transfer"></div></section>
+ <section class="panel" data-view="explore"><div class="head"><h2>ネットワーク検索</h2><button id="toQueue" class="jump" data-action="toQueue">予約へ ↑</button></div><div class="body"><div class="space"><span class="explain" id="search-cost">閲覧無料 / 再検索 1 AP</span><button class="btn blue small" id="search-button" data-action="search">🔍 再検索</button></div><div class="files" id="results"></div></div></section>
  <section class="panel" data-view="jobs"><div class="head"><h2>匿名の仕事掲示板</h2><small>JOBS</small></div><div class="body" id="jobs"></div></section>
  <section class="panel" data-view="inventory"><div class="head"><h2>ローカル保存・放流・ウイルス</h2><small>INVENTORY</small></div><div class="body" id="inventory"></div></section>
  <section class="panel" data-view="inventory"><div class="head"><h2>分割データの復元</h2><small>ASSEMBLE</small></div><div class="body" id="splits"></div></section>

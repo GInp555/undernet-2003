@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const KEY='undernet_2003_alpha_v5',PREV='undernet_2003_alpha_v4',AP_BASE=6;
+const KEY='undernet_2003_alpha_v6',AP_BASE=6;
 const $=id=>document.getElementById(id);
 const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -84,25 +84,92 @@ const RELICS=[
  {id:'letter',name:'匿名放流者の礼状',desc:'顔も名前も知らない誰かから届いた感謝状。',src:'good'},
  {id:'mask',name:'ミミックの仮面',desc:'化かす者と化かされる者。その正体は……。',src:'bad'}
 ];
-const NEW=()=>({day:1,ap:AP_BASE,money:2800,xp:0,reputation:0,karma:0,heat:0,ended:false,line:0,pc:0,security:0,storage:0,archive:[],relics:[],inventory:[],candidates:[],queue:null,pending:null,logs:[],forum:[],forumQueue:[],jobsDone:0,downloads:0,seenEndings:[],skills:[],contracts:[],offers:[],salesToday:0,genericToday:false,trend:'usual',secretUnlocked:false,virusAchievements:0,tutorialDone:false});
-let s=NEW(),imported=false,storageOk=true,selectedBranch='鑑定';
-function migrate(old){
- const incoming={...NEW(),...old};
- // Old save: negative karma signified harmful actions. In 0.5, positive means harm.
- incoming.karma=clamp(-(Number(old.karma)||0),-100,100);
- incoming.heat=0;incoming.ended=false;incoming.forum=[];incoming.forumQueue=[];
- incoming.skills=(old.skills||[]).filter(id=>SKILLS.some(sk=>sk.id===id));
- return incoming;
-}
-try{
- const saved=JSON.parse(localStorage.getItem(KEY)||'null');
- if(saved&&Number.isInteger(saved.day)&&Array.isArray(saved.inventory))s={...NEW(),...saved};
- else{
-  const prev=JSON.parse(localStorage.getItem(PREV)||'null');
-  if(prev&&Number.isInteger(prev.day)&&Array.isArray(prev.inventory)){s=migrate(prev);imported=true;}
+const NEW=()=>({day:1,ap:AP_BASE,money:2800,xp:0,reputation:0,karma:0,heat:0,ended:false,line:0,pc:0,security:0,storage:0,archive:[],relics:[],inventory:[],candidates:[],queue:[],serial:0,pending:null,logs:[],forum:[],forumQueue:[],jobsDone:0,downloads:0,seenEndings:[],skills:[],contracts:[],offers:[],salesToday:0,genericToday:false,trend:'usual',secretUnlocked:false,virusAchievements:0,tutorialDone:false});
+let s=NEW(),sourceVersion=0,storageOk=true,selectedBranch='鑑定';
+const queueLimit=()=>[3,5,8][s.pc];
+const whole=(v,fallback=0)=>Number.isSafeInteger(v)&&v>=0?v:fallback;
+const record=v=>v&&typeof v==='object'&&!Array.isArray(v);
+const list=v=>Array.isArray(v)?v:[];
+const strings=v=>list(v).filter(x=>typeof x==='string');
+
+function cleanFile(f){
+ if(!record(f)||typeof f.type!=='string'||!Object.hasOwn(QUALITY,f.type))return null;
+ const name=typeof f.name==='string'?f.name:'不明なファイル';
+ const file={...f,name,filename:typeof f.filename==='string'?f.filename:name,
+  size:whole(f.size,1)||1,peers:whole(f.peers),special:strings(f.special),
+  signal:Number.isFinite(f.signal)?f.signal:0,virusProgress:whole(f.virusProgress)};
+ if(typeof file.sizeClass!=='string'||!Object.hasOwn(SIZE,file.sizeClass))file.sizeClass='tiny';
+ if(file.split&&(!record(file.split)||typeof file.split.series!=='string'||![1,2,3,4].includes(file.split.part)))file.split=null;
+ if(file.split)file.split.count=4;
+ if(file.type==='virus'){
+  file.grade=grade(file).name;
+  if(!['active','mature','isolated','stabilized'].includes(file.virusState))file.virusState='isolated';
+  if(['mature','stabilized'].includes(file.virusState))file.virusMatured=true;
  }
-}catch(e){storageOk=false}
-for(const key of ['skills','contracts','offers','forum','forumQueue'])if(!Array.isArray(s[key]))s[key]=[];
+ return file;
+}
+
+function normalize(data,version){
+ if(![4,5,6].includes(version)||!record(data)||!whole(data.day)||!Array.isArray(data.inventory))
+  throw Error('セーブ形式が不正です');
+ const result=NEW();
+ for(const [key,value] of Object.entries(result)){
+  const raw=data[key];
+  if(Array.isArray(value))result[key]=list(raw);
+  else if(typeof value==='number')result[key]=whole(raw,value);
+  else if(typeof raw===typeof value)result[key]=raw;
+ }
+ for(const key of ['reputation','karma']){
+  const n=Number.isSafeInteger(data[key])?data[key]:0;
+  result[key]=clamp(key==='karma'&&version===4?-n:n,-100,100);
+ }
+ for(const [key,max] of Object.entries({ap:6,heat:100,pc:2,storage:3,security:2,line:2}))
+  result[key]=Math.min(max,result[key]);
+ for(const key of ['archive','relics','skills','seenEndings'])
+  result[key]=[...new Set(strings(data[key]))];
+ result.skills=result.skills.filter(id=>SKILLS.some(k=>k.id===id));
+ result.relics=result.relics.filter(id=>RELICS.some(r=>r.id===id));
+ result.forumQueue=strings(data.forumQueue);
+ for(const key of ['logs','forum'])result[key]=result[key].filter(record);
+ for(const key of ['offers','contracts']){
+  result[key]=result[key].filter(c=>record(c)&&whole(c.pay)&&c.id!=null).map(c=>({...c,id:String(c.id)}));
+ }
+ result.inventory=result.inventory.map(cleanFile).filter(Boolean);
+ result.pending=cleanFile(data.pending);
+ // IDs are independent of file IDs and of the gameplay random stream.
+ result.serial=Math.min(result.serial,1e12);
+ const ids=new Set();
+ function unique(id){
+  if(typeof id!=='string'||!/^t[0-9]{1,13}$/.test(id)||ids.has(id)){
+   do{id='t'+(++result.serial)}while(ids.has(id));
+  }
+  result.serial=Math.max(result.serial,Number(id.slice(1)));
+  ids.add(id);
+  return id;
+ }
+ result.queue=[];
+ for(const q of Array.isArray(data.queue)?data.queue:[data.queue]){
+  const file=cleanFile(q?.file);
+  if(!file||!whole(q.remaining))continue;
+  const total=Math.max(whole(q.total),q.remaining);
+  file.ticket=unique(q.id);
+  result.queue.push({id:file.ticket,file,total,remaining:q.remaining,started:whole(q.started)||result.day,
+   inspected:!!q.inspected,warning:!!q.warning});
+ }
+ result.candidates=result.candidates.map(cleanFile).filter(Boolean);
+ for(const f of result.candidates)f.ticket=unique(f.ticket);
+ if(version<6&&(result.downloads||result.jobsDone||result.day>1))result.tutorialDone=true;
+ return result;
+}
+for(const version of [6,5,4]){
+ try{
+  const raw=localStorage.getItem('undernet_2003_alpha_v'+version);
+  if(!raw)continue;
+  s=normalize(JSON.parse(raw),version);
+  sourceVersion=version;
+  break;
+ }catch{ /* Try the next older version without modifying that key. */ }
+}
 
 function log(message,tone=''){s.logs.unshift({day:s.day,text:message,type:tone});s.logs=s.logs.slice(0,85)}
 
@@ -210,15 +277,46 @@ function makeFile(){
  return f;
 }
 function search(initial=false){let sc=searchCost();if(!initial&&!spend(sc))return;let n=(s.reputation>=40?6:5)+(matureEffect('noise')?1:0)+(hasSkill('index')?1:0)+(hasSkill('deepSearch')?1:0);
- s.candidates=Array.from({length:n},makeFile);log(`検索結果を更新（${n}件 / ${initial?'初回無料':sc+' AP'}）。`,'mutedlog');render()}
-function awardRelic(id){if(!id||s.relics.includes(id))return false;let r=RELICS.find(x=>x.id===id);if(!r)return false;s.relics.push(id);fx.play("relic",r);s.xp+=5;log(`★ 珍品アルバム登録：「${r.name}」`, 'ok');if(s.relics.length%4===0){let money=s.relics.length*400;s.money+=money;log(`アルバム ${s.relics.length}/${RELICS.length} 記念報酬 ${yen(money)}`, 'ok')}return true}
-function startDownload(i){if(s.pending){log('受信済みファイルを先に処理してね。','warn');render();return}if(s.queue){log('転送は同時に1件まで。','warn');render();return}const f=s.candidates[i];if(!f)return;const total=cost(f);s.queue={file:f,total,remaining:total,started:s.day};s.candidates.splice(i,1);log(`転送登録：「${f.filename}」 / 必要${total} AP。投入量を指定してください。`,'mutedlog');render()}
-function advance(amount){if(!s.queue)return;const q=s.queue,max=Math.min(q.remaining,s.ap),n=Number(amount);if(!Number.isInteger(n)||n<1||n>max){log(`投入できるのは1～${max} APです。`,'warn');render();return}q.remaining-=n;s.ap-=n;
- if(hasSkill('integrity')&&!q.inspected&&q.remaining>0&&q.remaining<=q.total/2){q.inspected=true;if(['fake','corrupt','virus'].includes(q.file.type)&&Math.random()<.62)log('🔎 転送中検査：異常なデータの兆候を検出！ 続けるか中止するか判断できる。','warn')}
- if(q.remaining===0){s.queue=null;finish(q.file,q.total)}else{log(`転送に ${n} AP投入 / 残り ${q.remaining} AP。`,'mutedlog');render()}}
+ s.candidates=Array.from({length:n},()=>({...makeFile(),ticket:'t'+(++s.serial)}));log(`検索結果を更新（${n}件 / ${initial?'初回無料':sc+' AP'}）。`,'mutedlog');render()}
+function awardRelic(id){if(!id||s.relics.includes(id))return false;let r=RELICS.find(x=>x.id===id);if(!r)return false;s.relics.push(id);s.xp+=5;log(`★ 珍品アルバム登録：「${r.name}」`, 'ok');if(s.relics.length%4===0){let money=s.relics.length*400;s.money+=money;log(`アルバム ${s.relics.length}/${RELICS.length} 記念報酬 ${yen(money)}`, 'ok')}return true}
+// Freeze the selected object and its cost. Only advance() can complete it.
+function displayName(f){
+ const name=f.relicId?(gFor(f).names?.[0]||'名称不明')+'.'+f.extension:f.filename;
+ return name.replace(/_(sample|low)(?=[.])/,'');
+}
+function startDownload(ticket){
+ if(s.pending||s.queue.length>=queueLimit())return;
+ const index=s.candidates.findIndex(f=>f.ticket===ticket);
+ if(index<0)return;
+ const [file]=s.candidates.splice(index,1);
+ const total=cost(file);
+ s.queue.push({id:ticket,file,total,remaining:total,started:s.day,inspected:!!file.checked,warning:!!file.warning});
+ log(`予約完了「${displayName(file)}」必要 ${total} マス。HDD消費なし。`,'ok');
+ render();
+}
+function advance(id,n){
+ const q=s.queue.find(item=>item.id===id);
+ if(s.pending||!q||!Number.isInteger(n)||n<1||n>Math.min(q.remaining,s.ap))return;
+ q.remaining-=n;
+ s.ap-=n;
+ if(!q.remaining){
+  s.queue=s.queue.filter(item=>item!==q);
+  finish(q.file,q.total);
+  resetView();
+  return;
+ }
+ log(`${n} マス投入 ｜ 残り ${q.remaining} マス`,'mutedlog');
+ if(hasSkill('integrity')&&!q.inspected&&q.remaining<=q.total/2){
+  q.inspected=true;
+  q.warning=['fake','corrupt','virus'].includes(q.file.type)&&Math.random()<.62;
+  if(q.warning)log('転送中検査で異常の兆候。取消もできます。','warn');
+ }
+ render();
+ fx.progress(id,n,q);
 
+}
 function finish(f,total){s.downloads++;s.xp+=f.type==='complete'?f.sizeClass==='large'?5:3:1;s.pending=f;
- fx.play(f.type==='virus'?'virus':f.rarity==='レア'?'rare':'done');
+
  if(f.type==='virus')log(`☣ ウイルス発見！ ${virusDef(f).name}（成長 ${f.grade}）。破棄 / 隔離 / 活性化を選択。`,'warn');
  else log(`📦 受信完了：「${f.filename}」→ ${QUALITY[f.type][0]}。保存するか選択。`,f.type==='complete'?'ok':'warn');
  log(`転送完了：${f.size} MB / ${total} AP`,'mutedlog');growth('download');render()}
@@ -234,13 +332,25 @@ function takePending(mode){const f=s.pending;if(!f)return;
    log(mode==='activate'?`☣ 自ら選んで活性化：「${virusDef(f).name}」。成長条件を達成しよう。`:`🔒 「${virusDef(f).name}」を隔離保管。デメリットは発生しない。`,mode==='activate'?'warn':'ok');
  }else{
    s.inventory.unshift(f);s.pending=null;
-   if(f.type==='complete'&&!f.split){if(!s.archive.includes(f.name))s.archive.push(f.name);if(f.relicId)awardRelic(f.relicId);growth('complete')}
+   if(f.type==='complete'&&f.relicId)awardRelic(f.relicId);
+   if(f.type==='complete'&&!f.split){if(!s.archive.includes(f.name))s.archive.push(f.name);growth('complete')}
    log(`保存完了：「${f.filename}」`,f.type==='complete'?'ok':'mutedlog');
  }
  render()}
 function discard(i){let f=s.inventory[i];if(!f)return;const activated=f.type==='virus'&&['active','mature'].includes(f.virusState);if(activated&&!confirm('活性化したウイルスを削除しますか？ 成長状況と効果は失われます。'))return;
  s.inventory.splice(i,1);log(`削除：「${f.filename}」`, 'mutedlog');render()}
-function cancel(){if(!s.queue)return;if(!confirm('転送を中断しますか？ 投入したAPは戻りません。'))return;s.queue=null;log('転送を中断。投入したAPは返却されない。','warn');render()}
+function cancel(id){
+ const q=s.queue.find(item=>item.id===id);
+ if(!q||!confirm(`「${displayName(q.file)}」を取り消しますか？ 投入済みの${q.total-q.remaining}マスは戻りません。`))return;
+ s.queue=s.queue.filter(item=>item!==q);
+ // Keep the same draw available for a fresh reservation.
+ q.file.checked=q.inspected;
+ q.file.warning=q.warning;
+ q.file.ticket='t'+(++s.serial);
+ s.candidates.unshift(q.file);
+ log('予約を取消。候補に戻しました。','warn');
+ render();
+}
 function virusAction(i,mode){const f=s.inventory[i];if(!f||f.type!=='virus')return;
  if(mode==='activate'){
   if(activeVirus()){log('活性化できるウイルスは1個まで。','warn');render();return}
@@ -280,9 +390,9 @@ function release(i,mode){const f=s.inventory[i];if(!f||f.releasedMode||f.type===
  if(!spend(1))return;
  if(mode==='good'){
   const good=hasSkill('goodChain')?5:2;
-  s.reputation=clamp(s.reputation+11,-100,100);s.karma=clamp(s.karma-good,-100,100);
+  s.reputation=clamp(s.reputation+11,-100,100);const before=s.karma;s.karma=clamp(s.karma-good,-100,100);
   s.xp+=hasSkill('seed')?5:2;s.xp+=hasSkill('broadcast')?2:0;
-  queueForum(pick(FORUM_GOOD));log(`✓ 完全品を放流 / 評判 +11 / カルマ −${good}`,'ok');if(Math.random()<.22)awardRelic('letter');
+  queueForum(pick(FORUM_GOOD));log(`✓ 完全品を放流 / 評判 ${s.reputation} / カルマ ${before} → ${s.karma}（${s.karma-before}）`,'ok');if(Math.random()<.22)awardRelic('letter');
  }else{
   let gain=rand(220,590);if(hasSkill('badChain'))gain=Math.floor(gain*1.45);
   s.money+=gain;s.reputation=clamp(s.reputation-15,-100,100);s.karma=clamp(s.karma+8,-100,100);
@@ -290,7 +400,7 @@ function release(i,mode){const f=s.inventory[i];if(!f||f.releasedMode||f.type===
   queueForum(pick(FORUM_BAD));log(`☠ 偽装放流 ${yen(gain)} / 評判 −15 / カルマ +8`,'warn');if(Math.random()<.22)awardRelic('mask');
   arrestCheck(8);
  }
- f.releasedMode=mode;growth('release');render();
+ f.releasedMode=mode;growth('release');render(mode);
 }
 function sellFile(i){const f=s.inventory[i];if(!f||f.type==='virus'||s.salesToday>=2)return;const rate=f.type==='complete'?.35:f.type==='low'?.08:.015;
  const pay=Math.max(0,Math.floor(gFor(f).pay*rate*(f.rarity==='レア'?1.5:1)));
@@ -300,35 +410,71 @@ function resetSkills(){if(!s.skills.length)return;if(!confirm('スキルを無�
 function splitGroups(){const group=new Map();for(const f of s.inventory){if(!f.split||f.type!=='complete')continue;const key=f.split.series;if(!group.has(key))group.set(key,new Set());group.get(key).add(f.split.part)}return group}
 function assemble(series){const relevant=s.inventory.filter(x=>x.split&&x.split.series===series&&x.type==='complete');const parts=new Set(relevant.map(x=>x.split.part));if(parts.size!==4){log('パートが揃っていない。','warn');return}if(!spend(1))return;
  for(let n=1;n<=4;n++){const idx=s.inventory.findIndex(x=>x.split&&x.split.series===series&&x.split.part===n&&x.type==='complete');if(idx>=0)s.inventory.splice(idx,1)}
- let g=GENRES.find(x=>x.id==='bigGame');const result={id:rand(1,1e9),genreId:'bigGame',name:series+'（復元完成版）',filename:series+'（復元完成版）.iso',size:950,sizeClass:'large',type:'complete',extension:'iso',realExt:'iso',special:['分割復元済み'],rarity:'レア',peers:0};s.inventory.unshift(result);if(!s.archive.includes(result.name))s.archive.push(result.name);s.xp+=12;log(`🏆 分割アーカイブ「${series}」4/4を復元！ 保存枠が3つ空いた。`,'ok');render()}
+ let g=GENRES.find(x=>x.id==='bigGame');const result={id:rand(1,1e9),genreId:'bigGame',name:series+'（復元完成版）',filename:series+'（復元完成版）.iso',size:950,sizeClass:'large',type:'complete',extension:'iso',realExt:'iso',special:['分割復元済み'],rarity:'レア',peers:0};s.inventory.unshift(result);if(!s.archive.includes(result.name))s.archive.push(result.name);s.xp+=12;log(`🏆 分割アーカイブ「${series}」4/4を復元！ 保存枠が3つ空いた。`,'ok');render('assemble')}
 function genericDeliver(){
  if(s.genericToday)return;const i=s.inventory.findIndex(f=>f.type==='complete'&&!f.split);if(i<0)return;
- const f=s.inventory.splice(i,1)[0];s.money+=350;s.genericToday=true;s.jobsDone++;s.xp+=2;
- log(`🔰 引取窓口：${f.filename} を納品。350円獲得。`,'ok');growth('job');render();
+ const f=s.inventory.splice(i,1)[0];s.money+=450;s.genericToday=true;s.jobsDone++;s.xp+=2;
+ log(`🔰 引取窓口：${f.filename} を納品。450円獲得。`,'ok');growth('job');render();
 }
 function makeOffers(){
  const slots=s.karma>=90?['tiny']:s.karma>=60?['tiny','small']:['tiny','small','medium','large'];
  return slots.map(size=>{
   const g=pick(GENRES.filter(x=>x.size===size));const base={tiny:260,small:720,medium:1730,large:3400}[size];
-  const pay=base+rand(0,Math.round(base*.38));
+  const pay=Math.round((base+rand(0,Math.round(base*.38)))*1.2);
   return {id:`${s.day}-${g.id}-${rand(1000,9999)}`,genreId:g.id,size,pay,prepAp:0,name:`${g.label}を探してほしい`,detail:`「${g.label}」の完全品を1件納品。分割品は復元後に納品。`};
  });
 }
 function acceptOffer(id){const i=s.offers.findIndex(x=>x.id===id);if(i<0)return;if(s.contracts.length>=4){log('受注枠は最大4件。納品してから追加しよう。','warn');render();return}
  const c=s.offers.splice(i,1)[0];s.contracts.push(c);log(`📜 依頼受注：「${c.name}」。納品期限なし。`,'mutedlog');render()}
 function matchFile(c){return s.inventory.findIndex(f=>f.genreId===c.genreId&&f.type==='complete'&&!f.split)}
+function payout(c){
+ let pay=c.pay;
+ if(hasSkill('contacts'))pay=Math.floor(pay*1.15);
+ if(curseEffect('leech'))pay=Math.floor(pay*.75);
+ if(matureEffect('leech'))pay=Math.floor(pay*(matureEffect('leech').grade==='S'?1.55:1.35));
+ return pay;
+}
+// Reserve each inventory object once. Bring forward higher-paying requests
+// when several contracts need the same genre.
+function deliveryPlan(){
+ const available=s.inventory.filter(f=>f.type==='complete'&&!f.split);
+ const plan=[];
+ const requests=[...s.contracts,...s.offers].sort((a,b)=>b.pay-a.pay);
+ for(const request of requests){
+  const index=available.findIndex(f=>f.genreId===request.genreId);
+  if(index>=0)plan.push({request,file:available.splice(index,1)[0]});
+ }
+ return plan;
+}
+function deliverAll(){
+ const plan=deliveryPlan();
+ if(plan.length<2)return;
+ const names=plan.map(item=>'・'+item.file.filename).join('\n');
+ if(!confirm(`${plan.length}件をまとめて納品しますか？ 記録を残し、次の品を渡します。\n${names}`))return;
+ const start=s.money;
+ for(const {request,file} of plan)settle(request,file);
+ log(`一括納品 ${plan.length}件 ｜ 合計 ＋${yen(s.money-start)}`,'ok');
+ render();
+}
 function deliverContract(id){
  let j=s.contracts.findIndex(x=>x.id===id),offers=false;
  if(j<0){j=s.offers.findIndex(x=>x.id===id);offers=true}
  if(j<0)return;
  const c=(offers?s.offers:s.contracts)[j],i=matchFile(c);
  if(i<0){log('依頼条件を満たす完全品がありません。','warn');render();return}
- const f=s.inventory.splice(i,1)[0];(offers?s.offers:s.contracts).splice(j,1);
- let pay=c.pay;if(hasSkill('contacts'))pay=Math.floor(pay*1.15);
- if(curseEffect('leech'))pay=Math.floor(pay*.75);if(matureEffect('leech'))pay=Math.floor(pay*(matureEffect('leech').grade==='S'?1.55:1.35));
+ settle(c,s.inventory[i]);
+ render();
+}
+function settle(c,f){
+ const list=s.contracts.includes(c)?s.contracts:s.offers;
+ const index=list.indexOf(c),slot=s.inventory.indexOf(f);
+ if(index<0||slot<0)return;
+ list.splice(index,1);
+ s.inventory.splice(slot,1);
+ const pay=payout(c);
  s.money+=pay;s.jobsDone++;s.xp+=3;s.reputation=clamp(s.reputation+3,-100,100);
  log(`📜 ワンタッチ納品：「${f.filename}」報酬 ${yen(pay)}。時間マス消費なし！`,'ok');growth('job');
- if(Math.random()<.07)awardRelic('repair');render();
+ if(Math.random()<.07)awardRelic('repair');
 }
 function upgrade(which){let list=which==='line'?LINES:which==='pc'?PCS:which==='storage'?STORAGE:SECURITY;let next=s[which]+1;if(next>=list.length)return;let cost=list[next].cost;if(s.money<cost){log('資金不足。','warn');return}s.money-=cost;s[which]=next;log(`🛠 強化完了：「${list[next].name}」`,`ok`);render()}
 function nextDay(){
@@ -357,24 +503,111 @@ function decipher(){const clues=['cursor','code','browser'];if(!clues.every(x=>s
  const el=$('cipher-code');if(!el)return;let v=el.value.trim().toUpperCase().replace(/\s/g,'');if(v==='404'){s.secretUnlocked=true;log('🔑 暗号が解けた。隠されたエンディングが解放された！','ok');render()}else{log('暗号が違う。珍品の説明を見直そう。','warn');render()}}
 
 function save(){persist();log(storageOk?'このブラウザにセーブしました。':'この環境は自動保存ができません。バックアップを書き出してください。',storageOk?'ok':'warn');render()}
-function exportSave(){const blob=new Blob([JSON.stringify({version:5,data:s},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=`undernet_save_day${s.day}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);log('セーブデータをJSONで書き出しました。','ok');render()}
-function importSaveFile(file){if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const x=JSON.parse(reader.result);if(![4,5].includes(x.version)||!x.data||!Number.isInteger(x.data.day)||!Array.isArray(x.data.inventory)||!Array.isArray(x.data.archive))throw Error('形式が異なります');if(!confirm('現在の進行をバックアップで置き換えますか？'))return;s=x.version===4?migrate(x.data):{...NEW(),...x.data};for(const name of ['forum','forumQueue','skills','contracts','offers'])if(!Array.isArray(s[name]))s[name]=[];if(!s.offers.length)s.offers=makeOffers();if(!s.forum.length)forumNextDay();log('バックアップを復元しました。','ok');render()}catch(e){alert('復元できませんでした。α0.4 / α0.5のJSONを選んでください。')}};reader.readAsText(file)}
-function reset(){if(!confirm('α0.5の進行を初期化しますか？（旧版のセーブは残ります）'))return;s=NEW();s.offers=makeOffers();log('ニューゲーム開始。','ok');search(true)}
+function exportSave(){const blob=new Blob([JSON.stringify({version:6,data:s},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=`undernet_save_day${s.day}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);log('セーブデータをJSONで書き出しました。','ok');render()}
+function importSaveFile(file){
+ const reader=new FileReader();
+ reader.onload=()=>{
+  let next;
+  try{
+   const x=JSON.parse(reader.result);
+   next=normalize(x.data,x.version);
+  }catch{alert('復元できません。α0.4〜α0.6のJSONを選んでください。');return}
+  if(!confirm('現在の進行をバックアップで置き換えますか？'))return;
+  s=next;
+  if(!s.forum.length)forumNextDay();
+  log('バックアップを復元しました。','ok');
+  render();
+  document.querySelector('nav [data-tab=explore]').click();
+ };
+ reader.readAsText(file);
+}
+function reset(){if(!confirm('α0.6の進行を初期化しますか？（旧版のセーブは残ります）'))return;s=NEW();s.offers=makeOffers();log('ニューゲーム開始。','ok');search(true)}
 
+function renderTransfers(){
+ const panel=$('transfer');
+ const choices=new Map([...panel.querySelectorAll('select')].map(el=>[el.dataset.id,Number(el.value)]));
+ const full=s.queue.length>=queueLimit();
+ const capacity=`予約 ${s.queue.length}/${queueLimit()}件`;
+ $('search-cost').textContent=capacity+(s.pending?' ｜ 受信品を先に処理':
+  full?' ｜ 満杯。投入・取消・PC強化で空きを作ろう':' ｜ 予約無料')+
+  ` ｜ 再検索 ${searchCost()}マス${s.ap<searchCost()?'（時間不足）':''}`;
+ $('capacity').textContent=capacity+' ・ HDD不要';
+ $('toQueue').hidden=!s.queue.length;
+ panel.innerHTML=(s.pending?'<p class="blocked">受信品を処理すると投入できます。</p>':
+  !s.ap?'<p class="blocked">時間切れ。翌日へ進むと続きから投入できます。</p>':'')+
+  s.queue.map(q=>{
+   const done=q.total-q.remaining,max=Math.min(q.remaining,s.ap);
+   const selected=Math.min(choices.get(q.id)||max,max);
+   const options=Array.from({length:max},(_,i)=>`<option value="${i+1}" ${i+1===selected?'selected':''}>${i+1}マス</option>`).join('');
+   const disabled=s.pending||!max?'disabled':'';
+   return `<div class="transfer-row">
+    <div><b>${esc(displayName(q.file))}</b>
+     <div class="bar"><i style="width:${100*done/q.total}%"></i></div>
+     <small>DAY ${q.started} ｜ ${done}/${q.total} マス ・ <strong>残り ${q.remaining}</strong>
+     ${q.warning?' ⚠ 異常の兆候':q.inspected?' 検査済み':''}</small>
+    </div>
+    <div class="invest">
+     <select data-id="${q.id}" aria-label="${esc(displayName(q.file))}の投入量" ${disabled}>${options||'<option>0マス</option>'}</select>
+     <button class="btn blue small" data-action="continue" data-id="${q.id}" ${disabled}>投入</button>
+     <button class="btn small" data-action="cancel" data-id="${q.id}">取消</button>
+    </div>
+   </div>`;
+  }).join('');
+}
+function virusInfo(f){
+ const v=virusDef(f);
+ const state=f.virusState;
+ const active=state==='active'||state==='mature';
+ return `<div class="virus-info">
+  <b>${f.forbidden?'⚠ 禁忌型 ・ 活性化で監視上昇 ｜ ':''}${v.name} / ${grade(f).name}級</b>
+  <div>呪い：${v.curse} → 特典：${v.blessing}</div>
+  <div>${f.virusMatured?(active?'特典発動中':'育成済み・再装着で特典復活'):
+   `${v.condition} ・ ${f.virusProgress||0}/${growthNeed(f)}回`}</div>
+  ${active?`停止すると隔離。${f.virusMatured?'育成済みの状態は保持。':'進捗はリセット。'}`:'隔離中は効果なし。活性化は1体まで。'}
+ </div>`;
+}
+function renderReceipt(f,free,act){
+ const box=$('pending');
+ if(!f){box.replaceChildren();return}
+ const virus=f.type==='virus',complete=f.type==='complete';
+ const style=virus?'virus':!complete?f.type:f.relicId?'relic':f.rarity==='レア'?'rare':'done';
+ const subtitle=virus?'ウイルス検出':f.relicId?'珍品を発見！':f.rarity==='レア'?'レアファイル':'受信完了';
+ box.innerHTML=`<div class="receipt ${style}">
+  <div class="result-title"><span class="scene"></span><div>
+   <small>RECEIVED　100%　/　${subtitle}</small>
+   <h3>${QUALITY[f.type][1]} ${QUALITY[f.type][0]}</h3>
+   <b>${esc(f.filename)}</b>
+  </div></div>
+  <p>${esc(gFor(f).label)} ・ ${f.size} MB ・ 実形式 .${esc(f.realExt||f.extension)} ${f.split?`・ 分割 ${f.split.part}/4`:''}</p>
+  ${virus?virusInfo(f):f.relicId?'<p>保存すると「記録」の珍品アルバムに登録！</p>':
+   complete&&!f.split?'<p>保存すれば納品・良品放流に使えます。</p>':
+   '<p>そのままでは納品できません。</p>'}
+  <div class="ops">
+   <button class="btn small" data-action="pending" data-mode="discard">破棄（安全）</button>
+   ${virus?`<button class="btn green small" data-action="pending" data-mode="isolate" ${free?'':'disabled'}>隔離（1枠・無効）</button>
+    <button class="btn orange small" data-action="pending" data-mode="activate" ${free&&!act?'':'disabled'}>活性化（1枠・呪いと育成）</button>`:
+    `<button class="btn green small" data-action="pending" data-mode="store" ${free?'':'disabled'}>保存（1枠）</button>`}
+  </div>
+  ${!free?'<p class="blocked">HDD満杯。「保管」で削除するか「育成」でHDD強化。</p>':''}
+  ${virus&&act?'<p class="blocked">別の個体が活性中。「保管」で先に停止してください。</p>':''}
+ </div>`;
+}
 function renderHelp(){
- const step=s.pending?'受信完了。保存するか破棄するか選ぼう。':
- !s.ap?'時間マスは翌日に回復。依頼への納品は時間を使いません。':
- s.queue?'スライダーで時間を選んで投入。残りは翌日に持ち越せます。':
- s.inventory.some(f=>f.type==='complete'&&!f.split)&&(!s.genericToday||[...s.offers,...s.contracts].some(c=>matchFile(c)>=0))?'完全品を保存しました。「依頼」で納品できます。':
- 'まずは必要時間の短いファイルを転送登録。受信 → 保存 → 依頼で納品しよう。';
+ const step=s.pending?'受信完了！ 結果を確認して、保存するか破棄しよう。':
+ s.inventory.some(f=>f.type==='complete'&&!f.split)&&(!s.genericToday||[...s.offers,...s.contracts].some(c=>matchFile(c)>=0))?'「依頼」で完全品を納品。時間を使わずに稼げます。':
+ !s.ap?'翌日へ進むと6マス回復。予約と進捗はそのまま。':
+ s.queue.length?'進めたい予約でマス数を選び「投入」。複数に分けてもOK。':
+ s.jobsDone&&!s.pc&&s.money>=PCS[1].cost?'「育成」でPCを強化すると、予約枠が3件から5件に増えます。':
+ !s.candidates.length?'「再検索」で次の候補を探そう。':
+ '必要マスの少ない候補から「＋予約」。予約だけなら時間は減りません。';
  $('tutorial').innerHTML=`${s.tutorialDone?'':'<strong>'+step+'</strong>'}<button class="btn small" data-action="tutorial">${s.tutorialDone?'ガイドを表示':'ガイドを隠す'}</button>`;
- $('manual').innerHTML=`<div class="manual"><details open><summary>まず何をする？</summary><p>「探索」で候補を選び、転送登録して時間マスを投入。完了したらファイルを保存し、依頼欄で条件に合う完全品を即納品します。</p></details><details><summary>時間マス・円・スキルポイント</summary><p>時間マスは1日6つで、翌日回復。ダウンロードや再検索などに使用。円はPC・回線・HDDを購入する資金。SPは技能の習得に使い、いつでも無料で全振り直しできます。</p></details><details><summary>放流とカルマ</summary><p>良品放流でカルマが下がり、偽装や危険な放流で上がります。カルマが上がると偽装やウイルスが増加し、＋90以上では通信網が荒廃。復興は可能ですが大変です。</p></details><details><summary>逮捕リスク</summary><p>常時「平常・注意・危険・極めて危険」で表示。評判の悪化や危険な行動が監視を強めます。極端な行為には事前警告。逮捕されるとそのプレイは強制終了です。</p></details><details><summary>ウイルス育成</summary><p>発見時に即破棄・隔離・活性化から選びます。活性化中はデメリットがある反面、成長すると強力な特典に変化。危険な放流は任意で、逮捕リスクが高くなります。</p></details><details><summary>珍品・エンディング・匿名ログ</summary><p>珍品は自動的にアルバムへ記録。エンディングは条件を達成した後、自分の意思で見ることができます。匿名ログは日ごとに更新され、プレイヤーの行動が反映されます。</p></details></div>`;
+ $('manual').innerHTML=`<div class="manual"><details open><summary>まず何をする？</summary><p>「探索」の＋予約 → マス数を選び投入 → 完全品を保存 →「依頼」で納品 →「育成」で強化。納品は0マスで、品物を渡しても収集記録は残ります。常設窓口は1日1件450円。ほかの依頼は2件以上まとめて納品できます。</p></details><details><summary>転送キューと取消</summary><p>予約は無料でHDD不要。PC強化で3 → 5 → 8件。必要マスと中身は予約時に固定。再検索・翌日も残り、各行で1マスから投入できます。自動転送はありません。取消は候補に戻り、投入分は失われます。受信品を処理してから次の投入へ。</p></details><details><summary>時間マス・円・スキルポイント</summary><p>時間マスは1日6つで、翌日回復。ダウンロードや再検索などに使用。円はPC・回線・HDDを購入する資金。SPは技能の習得に使い、いつでも無料で全振り直しできます。</p></details><details><summary>放流とカルマ</summary><p>良品放流でカルマが下がり（通常−2、善意の連鎖で−5、下限−100）、偽装や危険な放流で上がります。カルマが上がると偽装やウイルスが増加し、＋90以上では通信網が荒廃。復興は可能ですが大変です。</p></details><details><summary>逮捕リスク</summary><p>常時「平常・注意・危険・極めて危険」で表示。評判の悪化や危険な行動が監視を強めます。極端な行為には事前警告。逮捕されるとそのプレイは強制終了です。</p></details><details><summary>ウイルス育成</summary><p>破棄は安全。隔離は1枠で効果なし。活性化は同時に1体まで。途中停止で進捗はリセット、育成後なら再装着できます。活性化中はデメリットがある反面、成長すると強力な特典に変化。危険な放流は任意で、逮捕リスクが高くなります。</p></details><details><summary>珍品・エンディング・匿名ログ</summary><p>受信した珍品は保存するとアルバムに登録。エンディングは条件を達成した後、自分の意思で見ることができます。匿名ログは日ごとに更新され、プレイヤーの行動が反映されます。</p></details></div>`;
 }
 function renderEnding(){const panel=$('end-overlay');if(!s.ended){panel.hidden=true;return}panel.hidden=false;panel.innerHTML=`<div class="end-box"><p class="muted">UNDERNET 2003 / SYSTEM FAILURE</p><pre>&gt; 接続を確認しています...\n&gt; 通信が切断されました。\n&gt; 応答がありません。</pre><h2>＼ ﾀｲ━━━━ﾎ!! ／</h2><p>あなたのアングラネット生活は、ここで幕を閉じた。</p><p>DAY ${s.day} ／ 評判 ${s.reputation} ／ カルマ ${s.karma}</p><p class="mini">BAD END：逮捕。ゲームを続けることはできません。セーブと記録は残ります。</p><div class="ops"><button class="btn" data-action="export">セーブ書き出し</button><button class="btn red" data-action="reset">最初からやり直す</button></div></div>`}
 function renderForum(){const latest=s.forum[0];$('forum').innerHTML=forumHTML(s.forum);$('forum-peek').textContent=`💬 匿名ログ：${latest?latest.text:'…接続しています'}`;$('forum-mobile-list').innerHTML=forumHTML(s.forum)}
 function toggleForum(){const p=$('forum-popup'),open=p.hidden;p.hidden=!open;$('forum-peek').setAttribute('aria-expanded',String(open))}
 
-function render(){
+function render(event=null){
  const lv=level(),used=usage(),limit=storageLimit(),act=activeVirus();
  $('day-title').textContent=`2003年 / DAY ${String(s.day).padStart(2,'0')}`;
  $('ap-summary').textContent=`残り ${s.ap}/${AP_BASE} マス ｜ 所持金 ${yen(s.money)} ｜ HDD ${used}/${limit}`;
@@ -382,53 +615,70 @@ function render(){
  $('network-note').textContent=`▣ 通信網：${networkStage().join(' — ')}`;
  $('trend-note').textContent=`▣ 今日の噂：${trend().name} — ${trend().desc}`;
  $('search-button').disabled=s.ap<searchCost()||!!s.pending;
- $('search-cost').textContent=`閲覧無料 / 再検索 ${searchCost()} マス`;
+
  const rep=s.reputation>=0?`信用 +${s.reputation}`:`警戒 ${Math.abs(s.reputation)}`;
  const karma=s.karma>0?`汚染寄り +${s.karma}`:s.karma<0?`互助寄り ${s.karma}`:'中立 0';
- $('stats').innerHTML=`<div class="stat"><span>所持金</span><strong>${yen(s.money)}</strong></div><div class="time-wrap"><div class="time-summary"><span>時間マス</span><strong>${s.ap}/${AP_BASE} マス</strong></div>${slots(s.ap)}</div><div class="stat"><span>鑑定 Lv.</span><strong>${lv}（${s.xp} XP）</strong></div><div class="stat"><span>評判</span><strong>${rep}</strong></div><div class="bar"><i style="width:${(s.reputation+100)/2}%"></i></div><div class="stat"><span>カルマ</span><strong>${karma}</strong></div><div class="bar heat"><i style="width:${(s.karma+100)/2}%"></i></div><div class="stat"><span>保存枠（HDD）</span><strong>${used}/${limit}</strong></div><div class="bar"><i style="width:${clamp(100*used/Math.max(1,limit),0,100)}%"></i></div><div class="stat"><span>完全品アーカイブ</span><strong>${s.archive.length}種</strong></div><div class="stat"><span>珍品アルバム</span><strong>${s.relics.length}/${RELICS.length}</strong></div><p class="hint">カルマ＋は汚染、−は互助。${act?`<br>☣ 活性中：${esc(virusDef(act).name)}`:''}${storageOk?'':'<br>⚠ このブラウザでは自動保存不可。バックアップを使用してください。'}</p>`;
- $('upgrades').innerHTML=[['line','回線',LINES],['pc','PC',PCS],['storage','保存容量',STORAGE],['security','隔離解析',SECURITY]].map(([key,label,list])=>{const next=list[s[key]+1];return `<div class="upgrade"><b>${label}</b><div class="up-row"><span>${esc(list[s[key]].name)}${key==='storage'?'（'+list[s[key]].slots+'枠）':''}</span>${next?`<button class="btn small" data-action="upgrade" data-which="${key}" ${s.money<next.cost?'disabled':''}>強化 ${yen(next.cost)} / 時間不要</button>`:'<span class="tag good">MAX</span>'}</div></div>`}).join('');
- $('skills').innerHTML=`<div class="career"><strong>未使用の技能ポイント：${points()} pt</strong><p class="info">上限なし。すべて取得可能。いつでも無料で全振り直しできます。</p><button class="btn red small" data-action="resetSkills" ${s.skills.length?'':'disabled'}>↺ スキル全振り直し（無料）</button></div>`+['鑑定','探索','放流','ウイルス'].map((branch,bi)=>`<details class="skill-category" ${selectedBranch===branch?'open':''}><summary>${branch}系（${SKILLS.filter(k=>k.branch===branch&&hasSkill(k.id)).length}/${SKILLS.filter(k=>k.branch===branch).length}）</summary>${SKILLS.filter(k=>k.branch===branch).map(k=>{const have=hasSkill(k.id),locked=!canLearn(k);return `<div class="skill"><b>${esc(k.name)}</b><p class="mini">${esc(k.desc)}${locked?`<br>前提：${esc(SKILLS.find(t=>t.id===k.req)?.name||'')}${k.alt?' または別ルート':''}`:''}</p><button class="btn small ${have?'green':'blue'}" data-action="skill" data-id="${k.id}" ${have||locked||points()===0?'disabled':''}>${have?'取得済み':locked?'未解放':'習得 1 pt'}</button></div>`}).join('')}</details>`).join('');
- if(s.queue){const q=s.queue,done=q.total-q.remaining,max=Math.min(s.ap,q.remaining),initial=Math.min(max,3);
- $('transfer').innerHTML=`<div class="meter"><strong>${esc(q.file.filename)}</strong><div class="meta">${q.file.size} MB ｜ 全 ${q.total} マス / 投入済み ${done} マス</div><div class="bar"><i style="width:${100*done/q.total}%"></i></div><p class="info">必要な時間マスが満タンになるまで、好きな量ずつ投入できます。</p><div class="range-row"><label for="ap-invest">今回の投入</label><input id="ap-invest" aria-label="投入する時間マス" type="range" min="1" max="${Math.max(1,max)}" step="1" value="${Math.max(1,initial)}" ${max===0?'disabled':''}><output id="ap-value">${max?initial:0} マス</output></div><div class="ops"><button class="btn blue" data-action="continue" ${max===0?'disabled':''}>選んだマスを投入</button><button class="btn red" data-action="cancel">中止（投入マスは返らない）</button></div><p class="mini">必要残り ${q.remaining} マス / 今日残り ${s.ap} マス　｜ DAY ${q.started} 開始</p></div>`}
- else $('transfer').innerHTML='<p class="empty">転送中のファイルはありません。検索結果から開始してね。</p>';
- if(s.pending){const f=s.pending,v=f.type==='virus',free=used<limit;
- $('pending').innerHTML=`<div class="decision"><b>${v?'☣ ウイルスを検出！':'📦 ダウンロード完了！'}</b><p>${esc(f.filename)} <span class="tag ${f.type==='complete'?'good':'bad'}">${QUALITY[f.type][0]}</span><br>${esc(gFor(f).label)} / ${SIZE[f.sizeClass]?.label||'不明'} / ${f.size} MB ${f.split?`/ 分割 ${f.split.part}/${f.split.count}`:''}</p>${v?`<p class="mini">${esc(virusDef(f).name)}（成長性 ${f.grade}）。${esc(virusDef(f).curse)} → 達成で ${esc(virusDef(f).blessing)}。成長条件 ${growthNeed(f)}回。</p>`:`<p class="mini">実形式：.${esc(f.realExt||f.extension)} / 希少度：${esc(f.rarity||'通常')}。正常な収集品はアーカイブへ登録される。</p>`}<div class="ops"><button class="btn red small" data-action="pending" data-mode="discard">🗑 即破棄</button>${v?`<button class="btn green small" data-action="pending" data-mode="isolate" ${!free?'disabled':''}>🔒 隔離・保持</button><button class="btn orange small" data-action="pending" data-mode="activate" ${!free||act?'disabled':''}>☣ 活性化</button>`:`<button class="btn green small" data-action="pending" data-mode="store" ${!free?'disabled':''}>📥 保存</button>`}</div>${!free?'<p class="hint">HDD満杯。保管タブで削除か、育成タブで保存容量を強化してください。</p>':''}</div>`;
- }else $('pending').innerHTML='<div class="empty">未処理の受信ファイルはありません。</div>';
- $('results').innerHTML=s.candidates.map((f,i)=>{const lvl=level(),suspect=f.peers<=4?'共有者が少ない':/\.(exe|scr)$/.test(f.filename)?'実行形式のファイルに注意':f.split?'全パートを揃える必要あり':f.sizeClass==='large'?'大容量。転送時間に注意':'目立つ兆候はなし';const detected=['完全品らしい','劣化の気配','欠けているかも','名前と中身が違いそう','破損の兆候','実行コードの疑い'];let types=Object.keys(QUALITY),idx=Math.max(0,types.indexOf(f.type)),reliability=clamp(.62+lv*.035+s.security*.065+(hasSkill('signature')?.13:0)+(hasSkill('sharp')?.12:0)-(curseEffect('mirage')?.23:0)+(matureEffect('mirage')?(matureEffect('mirage').grade==='S'?.25:.19):0),.42,.96);const guess=f.signal<reliability?idx:(idx+1+Math.floor(f.signal*5))%6;
- return `<div class="file"><span class="fi">${f.sizeClass==='tiny'?'🎵':f.sizeClass==='large'?'💿':f.sizeClass==='medium'?'📼':'📚'}</span><div><div class="fn">${esc(f.filename)}</div><div class="meta">${esc(gFor(f).label)}｜${SIZE[f.sizeClass]?.label||'不明'} ${f.size} MB｜ピア ${f.peers}｜必要 ${cost(f)} マス${f.split?'｜分割 '+f.split.part+'/'+f.split.count:''}${hasSkill('rumor')?'｜'+esc(f.rarity):''}</div>${lvl>=3||s.security>=1||hasSkill('trace')?`<div class="clue">⚠ ${suspect}${hasSkill('history')&&f.peers<8?' / 履歴に不安あり':''}</div>`:''}${lvl>=5||s.security>=2||hasSkill('signature')?`<div class="clue">🔎 推定：${detected[guess]}（誤判定あり）</div>`:''}</div><button class="btn blue small" data-action="download" data-index="${i}" ${s.queue||s.pending?'disabled':''}>転送登録</button></div>`}).join('')||'<p class="empty">再検索してください。</p>';
- $('inventory').innerHTML=`<div class="strip">保存 ${used}/${limit} 枠。1ファイル＝1枠。分割ファイルは1パートで1枠。小口引取は1日2回まで（依頼の報酬より少額）。</div>`+(s.inventory.length?s.inventory.map((f,i)=>{
+ $('stats').innerHTML=`<div class="stat"><span>所持金</span><strong>${yen(s.money)}</strong></div><div class="time-wrap"><div class="time-summary"><span>時間マス</span><strong>${s.ap}/${AP_BASE} マス</strong></div>${slots(s.ap)}</div><div class="stat"><span>鑑定 Lv.</span><strong>${lv}（${s.xp} XP）</strong></div><div class="stat"><span>評判</span><strong>${rep}</strong></div><div class="bar"><i style="width:${(s.reputation+100)/2}%"></i></div><div class="stat"><span>カルマ</span><strong>${karma}</strong></div><div class="bar heat"><i style="width:${(s.karma+100)/2}%"></i></div><div class="stat"><span>保存枠（HDD）</span><strong>${used}/${limit}</strong></div><div class="bar"><i style="width:${clamp(100*used/Math.max(1,limit),0,100)}%"></i></div><div class="stat"><span>完全品アーカイブ</span><strong>${s.archive.length}種</strong></div><div class="stat"><span>珍品アルバム</span><strong>${s.relics.length}/${RELICS.length}</strong></div><p class="hint">カルマ＋は汚染、−は互助。評判は信用度、逮捕リスクは監視の強さ。${act?`<br>☣ 活性中：${esc(virusDef(act).name)}`:''}${storageOk?'':'<br>⚠ このブラウザでは自動保存不可。バックアップを使用してください。'}</p>`;
+ $('upgrades').innerHTML=[['line','回線',LINES],['pc','PC',PCS],['storage','保存容量',STORAGE],['security','隔離解析',SECURITY]].map(([key,label,list])=>{const next=list[s[key]+1];return `<div class="upgrade"><b>${label}</b><div class="up-row"><span>${esc(list[s[key]].name)}${key==='storage'?'（'+list[s[key]].slots+'枠）':key==='pc'?'（予約'+queueLimit()+'件）':''}</span>${next?`<button class="btn small" data-action="upgrade" data-which="${key}" ${s.money<next.cost?'disabled':''}>強化 ${yen(next.cost)}${s.money<next.cost?'（資金不足）':key==='pc'?' → 予約'+[3,5,8][s.pc+1]+'件':' / 時間不要'}</button>`:'<span class="tag good">MAX</span>'}</div></div>`}).join('');
+ $('skills').innerHTML=`<div class="career"><strong>技能ポイント：${points()} SP</strong><p class="info">鑑定Lv.が上がるとSPを獲得。いつでも無料で全振り直しできます。</p><button class="btn red small" data-action="resetSkills" ${s.skills.length?'':'disabled'}>↺ スキル全振り直し（無料）</button></div>`+['鑑定','探索','放流','ウイルス'].map((branch,bi)=>`<details class="skill-category" ${selectedBranch===branch?'open':''}><summary>${branch}系（${SKILLS.filter(k=>k.branch===branch&&hasSkill(k.id)).length}/${SKILLS.filter(k=>k.branch===branch).length}）</summary>${SKILLS.filter(k=>k.branch===branch).map(k=>{const have=hasSkill(k.id),locked=!canLearn(k);return `<div class="skill"><b>${esc(k.name)}</b><p class="mini">${esc(k.desc)}${locked?`<br>前提：${esc(SKILLS.find(t=>t.id===k.req)?.name||'')}${k.alt?' または別ルート':''}`:''}</p><button class="btn small ${have?'green':'blue'}" data-action="skill" data-id="${k.id}" ${have||locked||points()===0?'disabled':''}>${have?'取得済み':locked?'未解放':'習得 1 SP'}</button></div>`}).join('')}</details>`).join('');
+ renderTransfers();
+ renderReceipt(s.pending,used<limit,act);
+ $('results').innerHTML=s.candidates.map(f=>{const lvl=level(),suspect=f.peers<=4?'共有者が少ない':/\.(exe|scr)$/.test(f.filename)?'実行形式のファイルに注意':f.split?'全パートを揃える必要あり':f.sizeClass==='large'?'大容量。転送時間に注意':'目立つ兆候はなし';const detected=['完全品らしい','劣化の気配','欠けているかも','名前と中身が違いそう','破損の兆候','実行コードの疑い'];let types=Object.keys(QUALITY),idx=Math.max(0,types.indexOf(f.type)),reliability=clamp(.62+lv*.035+s.security*.065+(hasSkill('signature')?.13:0)+(hasSkill('sharp')?.12:0)-(curseEffect('mirage')?.23:0)+(matureEffect('mirage')?(matureEffect('mirage').grade==='S'?.25:.19):0),.42,.96);const guess=f.signal<reliability?idx:(idx+1+Math.floor(f.signal*5))%6;
+ return `<div class="file"><span class="fi">${f.sizeClass==='tiny'?'🎵':f.sizeClass==='large'?'💿':f.sizeClass==='medium'?'📼':'📚'}</span><div><div class="fn">${esc(displayName(f))}</div><div class="meta">${esc(gFor(f).label)}｜${SIZE[f.sizeClass]?.label||'不明'} ${f.size} MB｜ピア ${f.peers}｜必要 ${cost(f)} マス${f.split?'｜分割 '+f.split.part+'/'+f.split.count:''}${hasSkill('rumor')?'｜'+esc(f.rarity):''}</div>${lvl>=3||s.security>=1||hasSkill('trace')?`<div class="clue">⚠ ${suspect}${hasSkill('history')&&f.peers<8?' / 履歴に不安あり':''}</div>`:''}${lvl>=5||s.security>=2||hasSkill('signature')?`<div class="clue">🔎 推定：${detected[guess]}（誤判定あり）</div>`:''}</div><button class="btn blue small" data-action="download" data-id="${f.ticket}" ${s.queue.length>=queueLimit()||s.pending?'disabled':''}>＋予約</button></div>`}).join('')||'<p class="empty">再検索してください。</p>';
+ $('inventory').innerHTML=`<div class="strip">保存 ${used}/${limit} 枠。納品で品物は消え、記録は残ります。放流は各1回。良品はカルマ−（互助）、偽装は＋（汚染）。小口引取 ${s.salesToday}/2回。残り ${s.ap} マス。</div>`+(s.inventory.length?s.inventory.map((f,i)=>{
  const vi=f.type==='virus',q=QUALITY[f.type]||['不明','📁'];const v=vi?virusDef(f):null,vs=vi?f.virusState||'isolated':null;
- let actions=vi?`${(vs==='isolated'||vs==='stabilized')?`<button class="btn orange small" data-action="virus" data-mode="activate" data-index="${i}" ${act?'disabled':''}>${f.virusMatured?'🌟 再装着':'☣ 活性化'}</button><button class="btn red small" data-action="virus" data-mode="sell" data-index="${i}" ${s.ap<2?'disabled':''}>闇取引（2マス）</button><button class="btn red small" data-action="virus" data-mode="release" data-index="${i}" ${s.ap<1?'disabled':''}>☣ 危険な放流（1マス）</button>`:`<button class="btn red small" data-action="virus" data-mode="stop" data-index="${i}" ${s.ap<1&&!hasSkill('safeStop')?'disabled':''}>停止・隔離（1マス）</button>`}`:
+ let actions=vi?`${(vs==='isolated'||vs==='stabilized')?`<button class="btn orange small" data-action="virus" data-mode="activate" data-index="${i}" ${act?'disabled':''}>${f.virusMatured?'🌟 再装着':'☣ 活性化'}</button><button class="btn red small" data-action="virus" data-mode="sell" data-index="${i}" ${s.ap<2?'disabled':''}>闇取引（2マス）</button><button class="btn red small" data-action="virus" data-mode="release" data-index="${i}" ${s.ap<1?'disabled':''}>☣ 危険な放流（1マス）</button>`:`<button class="btn red small" data-action="virus" data-mode="stop" data-index="${i}" ${s.ap<1&&!hasSkill('safeStop')?'disabled':''}>停止・隔離（${hasSkill('safeStop')?0:1}マス）</button>`}`:
  `${!f.releasedMode?`${f.type==='complete'?`<button class="btn green small" data-action="release" data-mode="good" data-index="${i}" ${s.ap<1?'disabled':''}>良品放流（1マス）</button>`:''}<button class="btn red small" data-action="release" data-mode="fake" data-index="${i}" ${s.ap<1?'disabled':''}>偽装放流（1マス）</button>`:''}<button class="btn small" data-action="sell" data-index="${i}" ${s.salesToday>=2?'disabled':''}>小口引取</button>`;
- return `<div class="section"><b>${q[1]} ${esc(f.filename)} <span class="tag ${f.type==='complete'?'good':'bad'}">${q[0]}</span> ${f.releasedMode?'<span class="tag good">放流済み</span>':''}</b><p class="meta">${esc(gFor(f).label)} / 表示 .${esc(f.extension||'?')} → 実形式 .${esc(f.realExt||f.extension||'?')} / 希少度 ${esc(f.rarity||'通常')}${f.split?' / '+f.split.part+'/'+f.split.count:''}${f.special?.length?' / '+esc(f.special.join('・')):''}</p>${vi?`<p class="mini">☣ ${esc(v.name)}・成長 ${esc(f.grade||'C')} ｜ ${vs==='isolated'?'🔒 隔離中':vs==='stabilized'?'🌟 成長済み・保管中':vs==='active'?`呪い中 ${f.virusProgress||0}/${growthNeed(f)}`:'🌟 特典発動中'}<br>${esc(v.curse)} → ${esc(v.blessing)}<br>条件：${esc(v.condition)}</p>`:''}<div class="ops">${actions}<button class="btn small" data-action="discard" data-index="${i}">削除</button></div></div>`
+ const matched=!vi&&f.type==='complete'&&!f.split&&[...s.contracts,...s.offers].some(c=>c.genreId===f.genreId);
+ const use=vi?({isolated:'隔離',stabilized:'育成済み',active:'呪い発動中',mature:'特典発動中'})[vs]:
+  matched?'依頼に一致 → 納品可':f.type!=='complete'?'小口引取・納品不可':f.split?'4種で復元':'完全品・引取可';
+ return `<div class="section"><div class="meta">1枠 ｜ <span class="tag ${matched?'good':''}">${use}</span>
+ ${!vi&&!f.releasedMode?' ｜ 未放流':''}</div><b>${q[1]} ${esc(f.filename)} <span class="tag ${f.type==='complete'?'good':'bad'}">${q[0]}</span> ${f.releasedMode?'<span class="tag good">放流済み</span>':''}</b><p class="meta">${esc(gFor(f).label)} / 表示 .${esc(f.extension||'?')} → 実形式 .${esc(f.realExt||f.extension||'?')} / 希少度 ${esc(f.rarity||'通常')}${f.split?' / '+f.split.part+'/'+f.split.count:''}${f.special?.length?' / '+esc(f.special.join('・')):''}</p>${vi?virusInfo(f):''}<div class="ops">${actions}<button class="btn small" data-action="discard" data-index="${i}">削除</button></div></div>`
  }).join(''):'<p class="empty">保存データなし。</p>');
  const groups=splitGroups();$('splits').innerHTML=groups.size?Array.from(groups.entries()).map(([name,parts])=>`<div class="section"><b>💿 ${esc(name)}</b><p class="meta">${[1,2,3,4].map(i=>parts.has(i)?'●':'○').join(' ')}　${parts.size}/4 パート</p><button class="btn green small" data-action="assemble" data-series="${esc(name)}" ${parts.size<4||s.ap<1?'disabled':''}>4つを結合・復元（1 AP）</button></div>`).join(''):'<p class="empty">大型ゲームの分割パートを保存すると、ここに表示されます。</p>';
- const offers=s.offers.map(c=>{const i=matchFile(c);return `<div class="contract ${i>=0?'active':''}"><b>📜 ${esc(c.name)}</b><p class="sub">${esc(c.detail)}<br>報酬：${yen(c.pay)} ｜ 時間マス消費なし<br>${i>=0?'✅ '+esc(s.inventory[i].filename):'対象ファイル未所持'}</p><button class="btn ${i>=0?'green':'small'}" data-action="deliver" data-id="${esc(c.id)}" ${i<0?'disabled':''}>${i<0?'完全品を探す':'ワンタッチ納品 → '+yen(c.pay)}</button></div>`}).join('');
- const accepted=s.contracts.map(c=>{const i=matchFile(c);return `<div class="contract active"><b>📌 引継ぎ依頼：${esc(c.name)}</b><p class="sub">報酬：${yen(c.pay)} / 時間不要<br>${i>=0?'✅ '+esc(s.inventory[i].filename):'完全品を探してください。'}</p><button class="btn green small" data-action="deliver" data-id="${esc(c.id)}" ${i<0?'disabled':''}>ワンタッチ納品</button></div>`}).join('');
+ const offers=s.offers.map(c=>{const i=matchFile(c);return `<div class="contract ${i>=0?'active':''}"><b>📜 ${esc(c.name)}</b><p class="sub">${esc(c.detail)}<br>報酬：${yen(payout(c))} ｜ 時間マス消費なし<br>${i>=0?'✅ '+esc(s.inventory[i].filename):'対象ファイル未所持'}</p><button class="btn ${i>=0?'green':'small'}" data-action="deliver" data-id="${esc(c.id)}" ${i<0?'disabled':''}>${i<0?'完全品を探す':'ワンタッチ納品 → '+yen(payout(c))}</button></div>`}).join('');
+ const accepted=s.contracts.map(c=>{const i=matchFile(c);return `<div class="contract active"><b>📌 引継ぎ依頼：${esc(c.name)}</b><p class="sub">報酬：${yen(payout(c))} / 時間不要<br>${i>=0?'✅ '+esc(s.inventory[i].filename):'完全品を探してください。'}</p><button class="btn green small" data-action="deliver" data-id="${esc(c.id)}" ${i<0?'disabled':''}>ワンタッチ納品</button></div>`}).join('');
  const generic=s.inventory.findIndex(f=>f.type==='complete'&&!f.split);
- $('jobs').innerHTML=`<div class="strip">✅ 必要な完全品を持っていれば、その場で納品。受注・準備・納品で時間マスは減りません。ファイルはなくなりますが、収集記録は残ります。</div><div class="contract"><b>🔰 常設の引取窓口</b><p class="sub">ジャンル不問。完全品なら1日1回、${yen(350)}で引き取ります。</p><button class="btn green small" data-action="genericDeliver" ${generic<0||s.genericToday?'disabled':''}>${s.genericToday?'本日受付終了':generic<0?'完全品を持っていない':'完全品を1件納品（無料）'}</button></div>${accepted?`<h3 style="margin:12px 0 7px;font-size:13px">前の版からの依頼</h3>${accepted}`:''}<h3 style="margin:12px 0 7px;font-size:13px">本日の募集</h3>${offers||'<p class="empty">今日は募集終了。翌日更新。</p>'}<p class="explain">依頼に合うものを貯めて一気に納品するのもアリ。ウイルスの危険な闇取引は「保管」にあります。</p>`;
+ const batch=deliveryPlan().length;
+ $('jobs').innerHTML=`<div class="strip">✅ 納品は時間不要。品物は消え、収集記録は残ります。報酬は「育成」でPC強化に使えます。</div>
+ ${batch>=2?`<div class="strip"><button class="btn green" data-action="batch">一括納品（${batch}件）</button> 常設窓口は対象外。同ジャンルは高額順。</div>`:''}
+ <div class="contract"><b>🔰 常設の引取窓口</b><p class="sub">ジャンル不問。1日1回・450円。${generic>=0&&!s.genericToday?'対象：'+esc(s.inventory[generic].filename):''}</p><button class="btn green small" data-action="genericDeliver" ${generic<0||s.genericToday?'disabled':''}>${s.genericToday?'本日受付終了':generic<0?'完全品を持っていない':'完全品を1件納品 → 450円'}</button></div>${accepted?`<h3 style="margin:12px 0 7px;font-size:13px">前の版からの依頼</h3>${accepted}`:''}<h3 style="margin:12px 0 7px;font-size:13px">本日の募集</h3>${offers||'<p class="empty">今日は募集終了。翌日更新。</p>'}<p class="explain">依頼に合うものを貯めて一気に納品するのもアリ。ウイルスの危険な闇取引は「保管」にあります。</p>`;
  $('album').innerHTML=`<div class="bar"><i style="width:${100*s.relics.length/RELICS.length}%"></i></div><p class="mini" style="margin:0 0 9px">${s.relics.length}/${RELICS.length} 種類 ・ 4個ごとに記念報酬</p><div class="album">${RELICS.map((r,i)=>{const found=s.relics.includes(r.id);let hint=r.id==='cursor'?' 暗号の1桁目：4':r.id==='code'?' 暗号の2桁目：0':r.id==='browser'?' 暗号の最後は最初と同じ。':'';return `<div class="slot ${found?'found':''}"><img alt="" src="assets/${found?r.id:'locked'}.svg"><b>${String(i+1).padStart(2,'0')} ${found?esc(r.name):'？？？？'}</b><span>${found?esc(r.desc+hint):r.src==='tiny'?'極小ファイルに潜む':r.src==='small'?'小容量ファイルに潜む':r.src==='medium'?'中容量ファイルに潜む':r.src==='large'?'巨大ファイルに潜む':r.src==='job'?'裏仕事の噂':'放流者に関係する'}</span></div>`}).join('')}</div>`;
  const clues=['cursor','code','browser'],got=clues.filter(x=>s.relics.includes(x)).length;
  $('goals').innerHTML=`<p class="explain">通常エンディングは任意で閲覧・継続可能。ネットワーク崩壊は復興困難な状態、逮捕は強制終了です。</p>${ENDINGS.map(e=>`<div class="section"><b>${s.seenEndings.includes(e.id)?'🏆':e.ok()?'✨':'🔒'} ${esc(e.title)}</b><p class="mini">${esc(e.hint)}</p><button class="btn ${e.ok()?'green':''} small ending-btn" data-action="ending" data-id="${e.id}" ${e.ok()?'':'disabled'}>${s.seenEndings.includes(e.id)?'もう一度見る':e.ok()?'エンディングを見る':'未解放'}</button></div>`).join('')}<div class="meter"><strong>⌨ 隠し端末</strong><p class="info">珍品「踊るカーソル」「画像に埋め込まれた暗号」「謎の初期ブラウザ」に手がかり。発見 ${got}/3</p><div class="range-row"><input class="codeinput" id="cipher-code" maxlength="16" placeholder="暗号を入力" aria-label="暗号の入力" ${got<3?'disabled':''}><button class="btn blue" data-action="decipher" ${got<3||s.secretUnlocked?'disabled':''}>解読</button></div></div>${s.archive.length?`<p class="explain" style="margin-top:8px">完全品の記録（${s.archive.length}種）：${s.archive.slice(-16).map(esc).join('、')}</p>`:''}`;
  $('machine').innerHTML=[['PC',PCS[s.pc]],['回線',LINES[s.line]],['HDD',STORAGE[s.storage]],['防御',SECURITY[s.security]]]
   .map(([key,value])=>`<div class="stat"><span>${key}</span><b>${esc(value.name)}</b></div>`).join('');
- $('transfer').closest('section').hidden=!s.queue;
+ $('transfer').closest('section').hidden=!s.queue.length;
  $('pending').closest('section').hidden=!s.pending;
  $('status').textContent=(storageOk?'▸ ':'保存不可 ｜ ')+(s.logs[0]?.text||'待機中');
- fx.update(s,arrestScore());
+
  renderHelp();renderForum();renderEnding();
  $('log').innerHTML=s.logs.map(x=>`<div class="${esc(x.type)}">[D${String(x.day).padStart(2,'0')}] ${esc(x.text)}</div>`).join('')||'<p>待機中</p>';
  persist();
+ fx.update(s,{
+  event,risk:arrestScore(),active:act?virusDef(act):null,
+  relic:RELICS.find(r=>r.id===s.relics.at(-1)),count:RELICS.length,
+  line:LINES[s.line].mult,pc:PCS[s.pc].mult,slots:limit,capacity:queueLimit()
+ });
 }
 
 document.addEventListener('click',e=>{const tab=e.target.closest('.mobile-nav [data-tab]');if(tab){document.body.dataset.tab=tab.dataset.tab;document.querySelectorAll('nav [data-tab]').forEach(t=>{t.classList.toggle('active',t===tab);t.setAttribute('aria-current',t===tab?'page':'false')});resetView();return}
  const el=e.target.closest('[data-action]');if(!el||el.disabled)return;const action=el.dataset.action,i=Number(el.dataset.index);if(s.ended&&!['export','reset'].includes(action))return;
- if(['download','continue','cancel','pending','search'].includes(action))resetView();
+ if(action==='batch')return deliverAll();
+ if(action==='toSearch')return $('search-button').closest('section').scrollIntoView({block:'start'});
+ if(action==='toQueue')return resetView();
+ if(action==='pending')resetView();
+ if(action==='download'){
+  startDownload(el.dataset.id);
+  if(s.queue.length===queueLimit()||!s.candidates.length)resetView();
+  return;
+ }
+ if(action==='continue')return advance(el.dataset.id,Number(el.closest('.transfer-row').querySelector('select').value));
+ if(action==='cancel')return cancel(el.dataset.id);
  if(['import','reset','export'].includes(action))$('options').close();
- if(action==='next')nextDay();else if(action==='save')save();else if(action==='export')exportSave();else if(action==='import')$('import-file').click();else if(action==='reset')reset();else if(action==='search')search();else if(action==='download')startDownload(i);else if(action==='continue')advance(Number($('ap-invest')?.value));else if(action==='cancel')cancel();else if(action==='pending')takePending(el.dataset.mode);else if(action==='discard')discard(i);else if(action==='release')release(i,el.dataset.mode);else if(action==='virus')virusAction(i,el.dataset.mode);else if(action==='upgrade')upgrade(el.dataset.which);else if(action==='accept')acceptOffer(el.dataset.id);else if(action==='deliver')deliverContract(el.dataset.id);else if(action==='sell')sellFile(i);else if(action==='skill')learnSkill(el.dataset.id);else if(action==='assemble')assemble(el.dataset.series);else if(action==='ending')ending(el.dataset.id);else if(action==='decipher')decipher();else if(action==='resetSkills')resetSkills();else if(action==='genericDeliver')genericDeliver();else if(action==='forumtoggle')toggleForum();else if(action==='tutorial'){s.tutorialDone=!s.tutorialDone;render();}
+ if(action==='next')nextDay();else if(action==='save')save();else if(action==='export')exportSave();else if(action==='import')$('import-file').click();else if(action==='reset')reset();else if(action==='search')search();else if(action==='pending')takePending(el.dataset.mode);else if(action==='discard')discard(i);else if(action==='release')release(i,el.dataset.mode);else if(action==='virus')virusAction(i,el.dataset.mode);else if(action==='upgrade')upgrade(el.dataset.which);else if(action==='accept')acceptOffer(el.dataset.id);else if(action==='deliver')deliverContract(el.dataset.id);else if(action==='sell')sellFile(i);else if(action==='skill')learnSkill(el.dataset.id);else if(action==='assemble')assemble(el.dataset.series);else if(action==='ending')ending(el.dataset.id);else if(action==='decipher')decipher();else if(action==='resetSkills')resetSkills();else if(action==='genericDeliver')genericDeliver();else if(action==='forumtoggle')toggleForum();else if(action==='tutorial'){s.tutorialDone=!s.tutorialDone;render();}
 });
 document.addEventListener('toggle',e=>{if(e.target.matches?.('details.skill-category')&&e.target.open)selectedBranch=e.target.querySelector('summary')?.textContent.split('系')[0]||'鑑定'},true);
-document.addEventListener('input',e=>{if(e.target.id==='ap-invest'){$('ap-value').textContent=e.target.value+' マス'}});
 $('import-file').addEventListener('change',e=>{const f=e.target.files?.[0];if(f)importSaveFile(f);e.target.value=''});
 
 function resetView(){
@@ -449,7 +699,7 @@ for(const button of document.querySelectorAll('[data-page]')){
 recordPage('album');
 $('settings').onclick=()=>$('options').showModal();
 
-if(imported)log('α0.4の進行を引き継ぎました。カルマの符号を反転し、技能・依頼の仕様を更新。','ok');
+if(sourceVersion&&sourceVersion!==6)log(`α0.${sourceVersion}の進行を引き継ぎました。`,'ok');
 if(!s.logs.length)log('接続完了。怪しいネットワークにログインした。','ok');if(!s.forum.length)forumNextDay();
-if(!s.offers.length)s.offers=makeOffers();if(!s.candidates.length)search(true);else render();
+if(!sourceVersion){s.offers=makeOffers();search(true)}else render();
 })();
